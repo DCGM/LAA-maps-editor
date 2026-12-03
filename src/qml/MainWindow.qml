@@ -917,7 +917,7 @@ ApplicationWindow {
     Component.onCompleted: {
         loadDefaults()
 
-        recentlyOpenedFiles.jsonSet(config.get("recentFiles", {}))
+        recentlyOpenedFiles.jsonSet(config.get("recentFiles", "[]"))
 
 
 //        var default_data_file = "file:///home/jmlich/workspace/tucek/testovaci_data/track.json";

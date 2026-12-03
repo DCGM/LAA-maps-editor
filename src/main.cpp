@@ -15,6 +15,7 @@
 #include "imagesaver.h"
 #include "kmljsonconvertor.h"
 #include "networkaccessmanagerfactory.h"
+#include "screenshotsteps.h"
 
 #if RUN_TESTS
 #include <QtQuickTest/quicktest.h>
@@ -201,6 +202,18 @@ int main(int argc, char* argv[])
         window->setIcon(QIcon(":/images/editor64.png"));
         window->show();
     }
+
+    // For tests: run the screenshot steps from tests/screenshots.steps, then quit.
+    const QString stepsFile = QString::fromLocal8Bit(qgetenv("EDITOR_SCREENSHOT_STEPS"));
+    if (!stepsFile.isEmpty() && window) {
+        const QString outputDir = QString::fromLocal8Bit(qgetenv("EDITOR_SCREENSHOT_DIR"));
+        ScreenshotSteps* steps = new ScreenshotSteps(window, topLevel, outputDir);
+        if (!steps->load(stepsFile)) {
+            return 1;
+        }
+        steps->start();
+    }
+
     return app.exec();
 #endif
 }
