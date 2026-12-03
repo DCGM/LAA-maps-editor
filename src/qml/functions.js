@@ -1,4 +1,5 @@
 .pragma library
+.import "geom.js" as G
 
 function arrayFromMask (nMask) {
     // nMask must be between -2147483648 and 2147483647
@@ -53,3 +54,57 @@ function getFlagsByIndex(flag_index, value) {
 }
 
 
+
+// Rows of the navigation table of one category: the points with a turn point, time gate or space gate.
+// distance and addTime are summed since the previous row. direction is the bearing from the point
+// toward the next gate of the track (hidden gates included), -1 for the last gate.
+function navigationTableRows(trk, points) {
+    function pointByPid(pid) {
+        for (var i = 0; i < points.length; i++) {
+            if (points[i].pid === pid) {
+                return points[i];
+            }
+        }
+        return undefined;
+    }
+
+    var rows = [];
+    var conns = trk.conn;
+    var cumulativeDistance = 0;
+    var legDistance = 0;
+    var legAddTime = 0;
+
+    for (var i = 0; i < conns.length; i++) {
+        var c = conns[i];
+        var distance = (c.distance < 0) ? c.computed_distance : c.distance;
+        var addTime = (c.addTime < 0) ? trk.default_addTime : c.addTime;
+
+        cumulativeDistance += distance;
+        legDistance += distance;
+        legAddTime += addTime;
+
+        var flags = ((c.flags < 0) ? trk.default_flags : c.flags);
+        if (!getFlagsByIndex(0, flags) && !getFlagsByIndex(1, flags) && !getFlagsByIndex(2, flags)) {
+            continue;
+        }
+
+        var pt = pointByPid(c.pid);
+        var direction = -1;
+        if (i + 1 < conns.length) {
+            var next = pointByPid(conns[i + 1].pid);
+            direction = G.getBearingTo(pt.lat, pt.lon, next.lat, next.lon);
+        }
+
+        rows.push({
+            "name": pt.name,
+            "direction": direction,
+            "distance": legDistance,
+            "cumulativeDistance": cumulativeDistance,
+            "addTime": legAddTime
+        });
+
+        legDistance = 0;
+        legAddTime = 0;
+    }
+    return rows;
+}
