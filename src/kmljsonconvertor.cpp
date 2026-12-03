@@ -1,3 +1,6 @@
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 #include <QtCore>
 #include <QtXml>
@@ -30,81 +33,62 @@ QString KmlJsonConvertor::kmlToJSONString_local(QString filename)
     QDomElement root = doc.documentElement();
     QDomNodeList nodes = root.elementsByTagName("Placemark");
 
-    QString points;
-    QString poly;
+    QJsonArray points;
+    QJsonArray poly;
 
     for (int i = 0; i < nodes.length(); i++) {
         QDomElement placemarkEl = nodes.at(i).toElement();
-        QString nodeName = placemarkEl.elementsByTagName("name")
-                               .at(0)
-                               .childNodes()
-                               .at(0)
-                               .nodeValue();
-        QString coordsString = placemarkEl.elementsByTagName("coordinates")
-                                   .at(0)
-                                   .childNodes()
-                                   .at(0)
-                                   .nodeValue();
+        QString nodeName = placemarkEl.elementsByTagName("name").at(0).toElement().text();
+        QString coordsString = placemarkEl.elementsByTagName("coordinates").at(0).toElement().text();
         QDomNodeList point = placemarkEl.elementsByTagName("Point");
         QDomNodeList linearRing = placemarkEl.elementsByTagName("LinearRing");
         QDomNodeList lineString = placemarkEl.elementsByTagName("LineString");
-        QString color = placemarkEl.elementsByTagName("color")
-                            .at(0)
-                            .childNodes()
-                            .at(0)
-                            .nodeValue();
-        ;
-        //        QString color = "FF0000";
+        QString color = placemarkEl.elementsByTagName("color").at(0).toElement().text();
 
-        //        qDebug() << nodeName;
-
-        int pos = 0;
-        QRegularExpression rx("([\\d+|\\.]*)\\,([\\d+|\\.]*)\\,?([\\d+|\\.]*)");
-        // longitude, latitude, altitude
+        // tuples "longitude,latitude[,altitude]" separated by white space
+        QStringList tuples = coordsString.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+        QJsonArray coords;
+        for (const QString& tuple : tuples) {
+            QStringList values = tuple.split(',');
+            if (values.size() < 2) {
+                continue;
+            }
+            QJsonObject coord;
+            coord["lat"] = values.at(1).toDouble();
+            coord["lon"] = values.at(0).toDouble();
+            coord["alt"] = values.size() > 2 ? values.at(2).toDouble() : 0.0;
+            coords.append(coord);
+        }
 
         if (point.length() > 0) {
-            QRegularExpressionMatch match = rx.match(coordsString, pos);
-            if (match.hasMatch()) {
-                //                qDebug() << match.captured(1) << match.captured(2) << match.captured(3);
-                QString str = QString("{\"lat\": %1,\"lon\":%2, \"alt\": %3, \"name\":\"%4\"},")
-                                  .arg(match.captured(2).toFloat())
-                                  .arg(match.captured(1).toFloat())
-                                  .arg(match.captured(3).toFloat())
-                                  .arg(nodeName);
-                points = points + str;
+            if (!coords.isEmpty()) {
+                QJsonObject item = coords.at(0).toObject();
+                item["name"] = nodeName;
+                points.append(item);
             }
-
-        } else if (linearRing.length()) {
-            QString str = "";
-            QRegularExpressionMatch match;
-            while ((match = rx.match(coordsString, pos)).hasMatch()) {
-                //                qDebug() << match.captured(1) << match.captured(2) << match.captured(3);
-                str = str + QString("{\"lat\": %1,\"lon\":%2},").arg(match.captured(2).toFloat()).arg(match.captured(1).toFloat());
-                pos = match.capturedEnd();
+        } else if (linearRing.length() > 0 || lineString.length() > 0) {
+            QJsonArray polyPoints;
+            for (const QJsonValue& coord : coords) {
+                QJsonObject latLon;
+                latLon["lat"] = coord["lat"];
+                latLon["lon"] = coord["lon"];
+                polyPoints.append(latLon);
             }
-            str.remove(str.length() - 1, 1);
-            poly = poly + QString("{\"name\": \"%1\", \"color\":\"%2\", "
-                                  "\"points\":[%3], \"closed\": true},")
-                              .arg(nodeName)
-                              .arg(color)
-                              .arg(str);
-        } else if (lineString.length()) {
-            QString str = "";
-            QRegularExpressionMatch match;
-            while ((match = rx.match(coordsString, pos)).hasMatch()) {
-                //                qDebug() << match.captured(1) << match.captured(2) << match.captured(3);
-                str = str + QString("{\"lat\": %1,\"lon\":%2},").arg(match.captured(2).toFloat()).arg(match.captured(1).toFloat());
-                pos = match.capturedEnd();
+            QJsonObject item;
+            item["name"] = nodeName;
+            item["color"] = color;
+            item["points"] = polyPoints;
+            if (linearRing.length() > 0) {
+                item["closed"] = true;
             }
-            str.remove(str.length() - 1, 1);
-            poly = poly + QString("{\"name\": \"%1\", \"color\":\"%2\", \"points\":[%3]},").arg(nodeName).arg(color).arg(str);
+            poly.append(item);
         } else {
             qDebug() << nodeName << "unknown node";
         }
     }
 
-    points.remove(points.length() - 1, 1);
-    poly.remove(poly.length() - 1, 1);
-
-    return QString("{\"points\": [%1], \"poly\": [%2]}").arg(points).arg(poly);
+    QJsonObject result;
+    result["points"] = points;
+    result["poly"] = poly;
+    return QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact));
 }
