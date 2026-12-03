@@ -921,6 +921,19 @@ Rectangle {
 
 
                 MenuItem {
+                    //% "Spread leg distances over hidden gates"
+                    text: qsTrId("tracks-list-points-table-interpolate-distances")
+                    enabled: (tracksModel.count > 0)
+
+                    onTriggered: {
+                        var distances = F.interpolateLegDistances(cupData.tracks[categoryChooser.currentIndex]);
+                        for (var i = 0; i < distances.length; i++) {
+                            tracksModel.setProperty(i, "distance", distances[i]);
+                        }
+                    }
+                }
+
+                MenuItem {
                     //% "Remove point"
                     text: qsTrId("tracks-list-points-table-remove")
                     enabled: ((tracksPointTable.currentRow !== -1) && (tracksModel.count > 0) )
