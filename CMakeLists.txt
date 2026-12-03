@@ -45,6 +45,7 @@ add_executable(editor WIN32
   src/kmljsonconvertor.cpp
   src/networkaccessmanagerfactory.cpp
   src/main.cpp
+  src/screenshotsteps.cpp
   editor.rc
   ${RESOURCES}
   ${TS_FILES}
@@ -66,6 +67,14 @@ add_executable(atest-editor WIN32
 
 add_definitions(-DQUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME atest-editor COMMAND atest-editor)
+
+# UI screenshots: the editor opens a track, shows each tab and saves it to screenshots/NAME.png.
+# A QML error fails the test.
+configure_file(tests/screenshots.steps.in screenshots.steps @ONLY)
+add_test(NAME ui_screenshots COMMAND editor)
+set_tests_properties(ui_screenshots PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/screenshots.steps;EDITOR_SCREENSHOT_DIR=${CMAKE_CURRENT_BINARY_DIR}/screenshots"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 set_target_properties(atest-editor PROPERTIES COMPILE_DEFINITIONS RUN_TESTS=1)
 
 

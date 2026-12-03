@@ -1,0 +1,22 @@
+# Screenshot steps for the editor, see src/screenshotsteps.h.
+# No map tiles: the screenshots must not depend on the network.
+size 1280 800
+js map.url = ""
+js map.airspaceUrl = ""
+wait 300
+shot 01-empty
+
+js tracks = JSON.parse(file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json"))
+js map.setZoomLevel(10)
+js map.setCenterLatLon(tracks.points[0].lat, tracks.points[0].lon)
+js map.requestUpdate()
+wait 1500
+shot 02-points
+
+js cupTextDataTabs.currentIndex = 1
+wait 300
+shot 03-polygons
+
+js cupTextDataTabs.currentIndex = 2
+wait 300
+shot 04-tracks
