@@ -159,8 +159,7 @@ bool IgcFile::loadOneRecord()
 {
     buffer = file->readLine().trimmed();
 
-    if (buffer.size() == 0 && !file->atEnd()) {
-        qDebug() << "Error reading file (" << file->errorString() << ")";
+    if (buffer.size() == 0) {
         return true;
     }
 
@@ -298,42 +297,48 @@ QDate IgcFile::parseDate(QByteArray bytes, bool* ok)
 
 bool IgcFile::processRecordB()
 {
+    // A broken fix (e.g. the last line written when the logger lost power)
+    // is skipped, so the rest of the flight is kept.
     bool ok = true;
 
+    QTime timestamp = parseTimestamp(buffer.mid(1, 6), &ok);
+    qreal lat = 0;
+    if (ok) {
+        lat = parseLatLon(buffer.mid(7, 8), &ok);
+    }
+    qreal lon = 0;
+    if (ok) {
+        lon = parseLatLon(buffer.mid(15, 9), &ok);
+    }
+    if (ok && buffer.size() < 35) {
+        ok = false;
+    }
+    if (ok && buffer[24] != 'A' && buffer[24] != 'V') {
+        ok = false;
+    }
+    int pressureAlt = 0;
+    if (ok) {
+        pressureAlt = buffer.mid(25, 5).toInt(&ok);
+    }
+    int alt = 0;
+    if (ok) {
+        alt = buffer.mid(30, 5).toInt(&ok);
+    }
+
+    if (!ok) {
+        qWarning() << "Skipping invalid B record" << buffer;
+        return true;
+    }
+
     Fix* ret = new Fix;
-    eventList.append(ret);
-
     ret->setEventType(IgcEvent::FIX);
-
-    ret->setTimestamp(parseTimestamp(buffer.mid(1, 6), &ok));
-    if (!ok) {
-        return false;
-    }
-
-    ret->setLat(parseLatLon(buffer.mid(7, 8), &ok));
-    if (!ok) {
-        return false;
-    }
-
-    ret->setLon(parseLatLon(buffer.mid(15, 9), &ok));
-    if (!ok) {
-        return false;
-    }
-
-    if (buffer[24] != 'A' && buffer[24] != 'V') {
-        return false;
-    }
-    ret->setValid((buffer[24] == 'A'));
-
-    ret->setPressureAlt(buffer.mid(25, 5).toInt(&ok));
-    if (!ok) {
-        return false;
-    }
-
-    ret->setAlt(buffer.mid(30, 5).toInt(&ok));
-    if (!ok) {
-        return false;
-    }
+    ret->setTimestamp(timestamp);
+    ret->setLat(lat);
+    ret->setLon(lon);
+    ret->setValid(buffer[24] == 'A');
+    ret->setPressureAlt(pressureAlt);
+    ret->setAlt(alt);
+    eventList.append(ret);
 
     return true;
 }

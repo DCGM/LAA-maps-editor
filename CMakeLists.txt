@@ -76,6 +76,14 @@ add_executable(tst_import
 target_include_directories(tst_import PRIVATE src)
 target_link_libraries(tst_import PRIVATE Qt6::Core Qt6::Xml Qt6::Test)
 add_test(NAME tst_import COMMAND tst_import)
+
+add_executable(tst_igc
+  tests/tst_igc.cpp
+  src/igc.cpp
+)
+target_include_directories(tst_igc PRIVATE src)
+target_link_libraries(tst_igc PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME tst_igc COMMAND tst_igc)
 set_target_properties(atest-editor PROPERTIES COMPILE_DEFINITIONS RUN_TESTS=1)
 
 
