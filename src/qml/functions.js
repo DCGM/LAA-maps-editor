@@ -53,3 +53,16 @@ function getFlagsByIndex(flag_index, value) {
 }
 
 
+
+// Copy of base with the keys of changes replaced. Keys the editor does not know stay in the data.
+function mergeKeys(base, changes) {
+    var result = {};
+    var key;
+    for (key in base) {
+        result[key] = base[key];
+    }
+    for (key in changes) {
+        result[key] = changes[key];
+    }
+    return result;
+}

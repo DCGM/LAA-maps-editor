@@ -27,6 +27,14 @@ Item {
             compare(F.getFlagsByIndex(4, input), false, "flag[4] failed")
         }
 
+        function test_mergeKeys() {
+            var base = {"tid": 1, "speed_min": 80, "angle": 10};
+            var merged = F.mergeKeys(base, {"tid": 1, "angle": 20});
+            compare(merged, {"tid": 1, "speed_min": 80, "angle": 20});
+            compare(base.angle, 10, "base must not change");
+            compare(F.mergeKeys(undefined, {"tid": 2}), {"tid": 2});
+        }
+
         function test_basename() {
             var refIn = "/home/jmlich/untitled6/tst_quicktest.qml";
             var refOut = "tst_quicktest";

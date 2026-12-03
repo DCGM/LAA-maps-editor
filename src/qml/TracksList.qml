@@ -246,8 +246,7 @@ Rectangle {
             "default_flags": propsDetail.default_flags,
         }
 
-
-        return new_arr;
+        return F.mergeKeys(cupData.tracks[categoryChooser.currentIndex], new_arr);
     }
 
     function trackPropertiesChanged() {
@@ -290,10 +289,12 @@ Rectangle {
         }
 
         function tracksChanged() {
+            var oldConns = cupData.tracks[categoryChooser.currentIndex].conn;
             var arr = [];
             for (var i = 0; i < tracksModel.count; i++) {
                 var item = tracksModel.get(i);
-                arr.push({
+                var oldConn = oldConns.find(function(c) { return c.tid === item.tid; });
+                arr.push(F.mergeKeys(oldConn, {
                              "tid": item.tid,
                              "pid": item.pid,
                              "type": item.type,
@@ -307,7 +308,7 @@ Rectangle {
                              "alt_min": item.alt_min,
                              "alt_max": item.alt_max,
                              "ptr": item.ptr,
-                         })
+                         }))
             }
 
 
