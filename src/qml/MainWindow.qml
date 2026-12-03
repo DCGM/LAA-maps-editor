@@ -220,7 +220,6 @@ ApplicationWindow {
                 onTriggered: {
                     cloneDialog.show();
                 }
-                shortcut: "Ctrl+C"
             }
             Action {
                 //% "Zoom to points"
