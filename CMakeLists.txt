@@ -66,6 +66,16 @@ add_executable(atest-editor WIN32
 
 add_definitions(-DQUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME atest-editor COMMAND atest-editor)
+
+find_package(Qt6 COMPONENTS Test REQUIRED)
+add_executable(tst_import
+  tests/tst_import.cpp
+  src/gpxjsonconvertor.cpp
+  src/kmljsonconvertor.cpp
+)
+target_include_directories(tst_import PRIVATE src)
+target_link_libraries(tst_import PRIVATE Qt6::Core Qt6::Xml Qt6::Test)
+add_test(NAME tst_import COMMAND tst_import)
 set_target_properties(atest-editor PROPERTIES COMPILE_DEFINITIONS RUN_TESTS=1)
 
 

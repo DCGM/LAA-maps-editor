@@ -1,3 +1,6 @@
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QtCore>
 #include <QtXml>
 
@@ -23,8 +26,8 @@ QString GpxJsonConvertor::gpxToJSONString_local(QString filename)
         return "{}";
     }
 
-    QString points;
-    QString poly;
+    QJsonArray points;
+    QJsonArray poly;
 
     QDomDocument doc("gpx");
     doc.setContent(&file);
@@ -35,96 +38,37 @@ QString GpxJsonConvertor::gpxToJSONString_local(QString filename)
     for (int i = 0; i < wpts.length(); i++) {
         QDomElement e = wpts.at(i).toElement();
 
-        QString latitude = e.attribute("lat");
-        QString longitude = e.attribute("lon");
-
-        QDomNodeList elevation_list = e.elementsByTagName("ele");
-        QString elevation = elevation_list.at(0).toElement().text();
-
-        QDomNodeList name_list = e.elementsByTagName("name");
-        QString name = name_list.at(0).toElement().text();
-
-        QString str = QString("{\"lat\": %1,\"lon\":%2, \"alt\": %3, \"name\":\"%4\"},")
-                          .arg(latitude)
-                          .arg(longitude)
-                          .arg(elevation.toFloat())
-                          .arg(encodeString(name));
-        points = points + str;
+        QJsonObject item;
+        item["lat"] = e.attribute("lat").toDouble();
+        item["lon"] = e.attribute("lon").toDouble();
+        item["alt"] = e.elementsByTagName("ele").at(0).toElement().text().toDouble();
+        item["name"] = e.elementsByTagName("name").at(0).toElement().text();
+        points.append(item);
     }
-
-    points.remove(points.length() - 1, 1);
 
     QDomNodeList trks = root.elementsByTagName("trk");
-
     for (int i = 0; i < trks.length(); i++) {
         QDomElement e = trks.at(i).toElement();
-        QDomNodeList names = e.elementsByTagName("name");
-        QString name = names.at(0).toElement().text();
-
         QDomNodeList pts = e.elementsByTagName("trkpt");
 
-        QString color = "FF0000";
-
-        QString str = "";
-
+        QJsonArray polyPoints;
         for (int j = 0; j < pts.length(); j++) {
             QDomElement je = pts.at(j).toElement();
-
-            QString latitude = je.attribute("lat");
-            QString longitude = je.attribute("lon");
-
-            QDomNodeList elevation_list = je.elementsByTagName("ele");
-            QString elevation = elevation_list.at(0).toElement().text();
-
-            QDomNodeList time_list = je.elementsByTagName("time");
-            QString time = time_list.at(0).toElement().text();
-
-            str = str + QString("{\"lat\": %1,\"lon\":%2},").arg(latitude).arg(longitude);
+            QJsonObject latLon;
+            latLon["lat"] = je.attribute("lat").toDouble();
+            latLon["lon"] = je.attribute("lon").toDouble();
+            polyPoints.append(latLon);
         }
-        str.remove(str.length() - 1, 1);
-        poly = poly + QString("{\"name\": \"%1\", \"color\":\"%2\", \"points\":[%3]},").arg(encodeString(name)).arg(color).arg(str);
+
+        QJsonObject item;
+        item["name"] = e.elementsByTagName("name").at(0).toElement().text();
+        item["color"] = QString("FF0000");
+        item["points"] = polyPoints;
+        poly.append(item);
     }
 
-    poly.remove(poly.length() - 1, 1);
-
-    return QString("{\"points\": [%1], \"poly\": [%2]}").arg(points).arg(poly);
-}
-
-QString GpxJsonConvertor::encodeString(const QString& value)
-{
-    QString result = "";
-    for (int i = 0; i < value.length(); i++) {
-        ushort chr = value.at(i).unicode();
-        if (chr < 32) {
-            switch (chr) {
-            case '\b':
-                result.append("\\b");
-                break;
-            case '\f':
-                result.append("\\f");
-                break;
-            case '\n':
-                result.append("\\n");
-                break;
-            case '\r':
-                result.append("\\r");
-                break;
-            case '\t':
-                result.append("\\t");
-                break;
-            default:
-                result.append("\\u");
-                result.append(QString::number(chr, 16).rightJustified(4, '0'));
-            } // End switch
-        } else if (chr > 255) {
-            result.append("\\u");
-            result.append(QString::number(chr, 16).rightJustified(4, '0'));
-        } else {
-            result.append(value.at(i));
-        }
-    }
-    //    result.append('"');
-    QString displayResult = result; // For debug, since "result" often doesn't show
-    Q_UNUSED(displayResult);
-    return result;
+    QJsonObject result;
+    result["points"] = points;
+    result["poly"] = poly;
+    return QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact));
 }

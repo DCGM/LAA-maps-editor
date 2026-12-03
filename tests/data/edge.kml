@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://earth.google.com/kml/2.1"><Document>
+<Placemark>
+  <name>TP1 "Mill" \ Bačov</name>
+  <Point><coordinates>16.839208602905273,49.38268534488437,312.5</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name>West</name>
+  <Point><coordinates>-1.2345678,-52.1234567</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name>Zone "A"</name>
+  <Style><PolyStyle><color>ff0000ff</color></PolyStyle></Style>
+  <Polygon><outerBoundaryIs><LinearRing><coordinates>
+    16.1234567,49.1234567,0 16.2234567,49.1234567,0 16.2234567,49.2234567,0 16.1234567,49.1234567,0
+  </coordinates></LinearRing></outerBoundaryIs></Polygon>
+</Placemark>
+<Placemark>
+  <name>Line</name>
+  <LineString><coordinates>16.5,49.5 16.6,49.6</coordinates></LineString>
+</Placemark>
+</Document></kml>

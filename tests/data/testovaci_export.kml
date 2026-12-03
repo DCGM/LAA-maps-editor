@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?> <!-- Generator: LAA Editor--> <kml xmlns='http://earth.google.com/kml/2.1'><Document><Folder><name>testovaci_export</name><open>1</open><LookAt><longitude>16.839208602905273</longitude> <latitude>49.38268534488437</latitude> <altitude>0</altitude><range>3000,000000000000000000</range> <tilt>45</tilt> <heading>0</heading> </LookAt><Placemark>
+  <name>KBT Krizovatka Kulirov</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.839208602905273,49.38268534488437</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>OB5 Nadrazi pivin</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.188413441181183,49.38748346987169</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>OB4 Jez na řece Moravě</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.27572202682495,49.496144934174616</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>OB2 Dálniční most u Jevíčka</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.69856160879135,49.62784197883883</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>OB1 Nadjezd u Bačova</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.65017455816269,49.52113932036226</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>VBT Krizovatka Sloup</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.736817955970764,49.4097585794734</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD1</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.70125722885132,49.619385317844554</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD2</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.701643466949463,49.61513123803428</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD3</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.701385974884033,49.60958369380596</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD4</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.698918342590332,49.60189394815745</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB4 Silnice u Borotina</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.69269561767578,49.58790189729623</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD6</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.68595790863037,49.57252826873108</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD7</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.68052911758423,49.55966913584251</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD9</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.66977882385254,49.538146172022245</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>HD10</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.662461757659912,49.5301805504679</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB7 U rozhledny</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.060606536800158,49.545677551070106</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB5</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.674649715423584,49.54649684346025</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>OB3 Přemyslovice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.96565330028534,49.56752557789716</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB8 Dalnice u Olsan u Prostejova</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.15428557949206,49.52411312796542</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB10 Dalnice u Dobrochova</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.097422411071623,49.38623328509522</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB9 Silnice Tovacov-Hrubcice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.231183626448125,49.44074395648794</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB1 Odbocka na Zdar</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.71437514571875,49.438633281142835</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB2 Zeleznice u Boskovic</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.663967214257802,49.503425701137736</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB6 Silnice na Novy Dvur</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.760066888329384,49.613959063813276</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>TB3 Silnice Vanovice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.6814570904721,49.56186745762139</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Turn point</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.683768287566284,49.56734213880085</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Konice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.874172516510328,49.58819276980575</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Čechy pod Kosířem</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.02948293235296,49.552839935588175</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Čechy pod Kosířem</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.03784363514203,49.55091601454544</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Čelechovice na Hané</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.103757904139382,49.53574551512678</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Olšany u Prostějova</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.13440353803476,49.528690664767005</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Dub nad Moravou</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.259851598580884,49.47641101382382</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Věrovany</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.247143586265327,49.46060363207514</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Klenovice na Hané</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.202673527232374,49.4052475688082</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Vřesovice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.15867195652562,49.38707483582434</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Vřesovice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.136356860941085,49.386768234647384</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Studnice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>16.884409036589172,49.3833064317803</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Brodek u Prostějova</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.068999419711222,49.38584275666208</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Myslejovice</name>
+  <Point>
+    <extrude>0</extrude>
+    <altitudeMode>clampToGround</altitudeMode>
+    <coordinates>17.025058893121003,49.38523901307955</coordinates>
+  </Point>
+</Placemark><Placemark>
+  <name>Start Cil termiky</name>
+  <Style>
+    <LineStyle>
+      <color>FF4e9a06</color>
+      <width> 4 </width>
+    </LineStyle>
+  </Style>
+  <LinearRing>
+    <extrude>0</extrude>
+    <tessellate>0</tessellate>
+    <coordinates>16.812515258789062,49.37700835542544
+16.77337646484375,49.360687943235014
+16.728057861328125,49.38952445158216
+</coordinates>
+  </LinearRing>
+</Placemark>
+<Placemark>
+  <name>ATZ</name>
+  <Style>
+    <LineStyle>
+      <color>FFFF0000</color>
+      <width> 4 </width>
+    </LineStyle>
+  </Style>
+  <LinearRing>
+    <extrude>0</extrude>
+    <tessellate>0</tessellate>
+    <coordinates>16.804141118215686,49.41232787970988
+16.822030680755308,49.40772075257932
+16.837592342849295,49.40036428602499
+16.849847982476202,49.390720346276176
+16.85802882079603,49.37939441560542
+16.861623519452248,49.367097577907884
+16.86040971672909,49.35460187421951
+16.854467164381585,49.34269183112005
+16.844171844824707,49.33211520524732
+16.83017165420241,49.32353603636475
+16.81334535265434,49.317492956484465
+16.794747449586005,49.31436537255365
+16.775542469171743,49.314349645880604
+16.75693260668612,49.31744676384412
+16.740083128560876,49.32346227790224
+16.726049984225874,49.33201851179222
+16.715713984910327,49.342578273445774
+16.70972556453817,49.35447858189763
+16.70846357467666,49.36697229168722
+16.712010790105033,49.37927500141914
+16.720147836806923,49.390614301389384
+16.73236613962626,49.40027826832863
+16.747899281534657,49.40766016258309
+16.76577094827247,49.412296521478254
+16.78485649254584,49.4138962572229
+</coordinates>
+  </LinearRing>
+</Placemark>
+</Folder></Document></kml>
