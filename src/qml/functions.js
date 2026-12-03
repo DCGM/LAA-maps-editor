@@ -66,6 +66,8 @@ function mergeKeys(base, changes) {
         result[key] = changes[key];
     }
     return result;
+}
+
 // Rows of the navigation table of one category: the points with a turn point, time gate or space gate.
 // distance and addTime are summed since the previous row. direction is the bearing from the point
 // toward the next gate of the track (hidden gates included), -1 for the last gate.
@@ -118,6 +120,8 @@ function navigationTableRows(trk, points) {
         legAddTime = 0;
     }
     return rows;
+}
+
 // Distances of the gates of one category with each leg total kept and spread over its gates.
 // A leg ends at a known point (turn point or time gate). The organizer sets a rounded distance
 // of the leg; the hidden gates in the leg get their share in proportion to the real length, so
@@ -160,6 +164,9 @@ function interpolateLegDistances(trk) {
         }
         legStart = i + 1;
     }
+    return result;
+}
+
 // Category dst with the gates and polygons of src. With includePreferences the settings of src
 // are copied too. The time at the entry point (preparation_time) is the same for all categories,
 // so it is always copied. Fields the editor does not know are kept.

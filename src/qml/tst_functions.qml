@@ -33,6 +33,8 @@ Item {
             compare(merged, {"tid": 1, "speed_min": 80, "angle": 20});
             compare(base.angle, 10, "base must not change");
             compare(F.mergeKeys(undefined, {"tid": 2}), {"tid": 2});
+        }
+
         function test_cloneCategory() {
             var src = {"name": "A", "tg_tolerance": 2, "preparation_time": 240, "default_radius": 300,
                        "conn": [{"tid": 1, "addTime": 240}], "poly": [{"cid": 1}]};
