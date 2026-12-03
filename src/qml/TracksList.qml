@@ -102,6 +102,8 @@ Rectangle {
         if (cupData === undefined) {
             return;
         }
+        // categories.clear() resets the combo box, keep the selected category
+        var selectedCategory = categoryChooser.currentIndex;
         categories.clear();
 
         var tracks = cupData.tracks;
@@ -137,10 +139,11 @@ Rectangle {
                                     })
         }
 
-        // currentIndex may already be 0, so onCurrentIndexChanged won't fire — force init
-        categoryChooser.currentIndex = 0;
-        trackToTable(0);
-        categoryChanged(0);
+        // currentIndex may already be the right one, so onCurrentIndexChanged won't fire — force init
+        selectedCategory = Math.max(0, Math.min(selectedCategory, tracks.length - 1));
+        categoryChooser.currentIndex = selectedCategory;
+        trackToTable(selectedCategory);
+        categoryChanged(selectedCategory);
     }
 
 
