@@ -2,6 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQml.Models 2.12
 import "./components"
+import "functions.js" as F
 
 ApplicationWindow {
     id: window;
@@ -113,22 +114,18 @@ ApplicationWindow {
                 anchors.fill: parent;
 
                 id: item_mousearea
-                onClicked: {
-                    switch(mouse.modifiers){
-                    case Qt.ControlModifier:
-                        var a = (destinationTable.selStart < index) ? destinationTable.selStart : index;
-                        var b = (destinationTable.selStart >= index) ? destinationTable.selStart : index;
-                        for (var i = a; i < b; i++) {
+                onClicked: (mouse) => {
+                    if (mouse.modifiers & Qt.ShiftModifier) {
+                        // range from the last clicked category, both ends included
+                        var a = Math.min(destinationTable.selStart, index);
+                        var b = Math.max(destinationTable.selStart, index);
+                        for (var i = a; i <= b; i++) {
                             destinationCategoriesSelection.select(categories.index(i,0), ItemSelectionModel.Select)
                         }
-
-                        break;
-                    case Qt.ShiftModifier:
-                        destinationCategoriesSelection.select(categories.index(index, 0), ItemSelectionModel.Select)
-                        break;
-                    default:
+                    } else if (mouse.modifiers & Qt.ControlModifier) {
+                        destinationCategoriesSelection.select(categories.index(index, 0), ItemSelectionModel.Toggle)
+                    } else {
                         destinationCategoriesSelection.select(categories.index(index, 0), ItemSelectionModel.ClearAndSelect)
-                        break;
                     }
                     destinationTable.selStart = index
                 }
@@ -204,62 +201,7 @@ ApplicationWindow {
                             continue;
                         }
                         if (tname === di.name) {
-                            if (includePreferences.checked) {
-                                var new_obj = {
-                                    "name": t.name,
-                                    "tg_max_score": src_obj.tg_max_score,
-                                    "tg_tolerance": src_obj.tg_tolerance,
-                                    "tg_penalty": src_obj.tg_penalty,
-                                    "sg_max_score": src_obj.sg_max_score,
-                                    "tp_max_score": src_obj.tp_max_score,
-                                    "marker_max_score": src_obj.marker_max_score,
-                                    "photos_max_score": src_obj.photos_max_score,
-                                    "time_window_size": src_obj.time_window_size,
-                                    "time_window_penalty": src_obj.time_window_penalty,
-                                    "alt_penalty": src_obj.alt_penalty,
-                                    "gyre_penalty": src_obj.gyre_penalty,
-                                    "oposite_direction_penalty": src_obj.oposite_direction_penalty,
-                                    "out_of_sector_penalty": src_obj.out_of_sector_penalty,
-                                    "speed_max_score": src_obj.speed_max_score,
-                                    "speed_penalty": src_obj.speed_penalty,
-                                    "speed_tolerance": src_obj.speed_tolerance,
-                                    "preparation_time": src_obj.preparation_time,
-                                    "default_radius": src_obj.default_radius,
-                                    "default_alt_min": src_obj.default_alt_min,
-                                    "default_alt_max": src_obj.default_alt_max,
-                                    "default_flags": src_obj.default_flags,
-                                }
-                            } else {
-                                var new_obj = {
-                                    "name": t.name,
-                                    "tg_max_score": t.tg_max_score,
-                                    "tg_tolerance": t.tg_tolerance,
-                                    "tg_penalty": t.tg_penalty,
-                                    "sg_max_score": t.sg_max_score,
-                                    "tp_max_score": t.tp_max_score,
-                                    "marker_max_score": t.marker_max_score,
-                                    "photos_max_score": t.photos_max_score,
-                                    "time_window_size": t.time_window_size,
-                                    "time_window_penalty": t.time_window_penalty,
-                                    "alt_penalty": t.alt_penalty,
-                                    "gyre_penalty": t.gyre_penalty,
-                                    "oposite_direction_penalty": t.oposite_direction_penalty,
-                                    "out_of_sector_penalty": t.out_of_sector_penalty,
-                                    "speed_max_score": t.speed_max_score,
-                                    "speed_penalty": t.speed_penalty,
-                                    "speed_tolerance": t.speed_tolerance,
-                                    "preparation_time": t.preparation_time,
-                                    "default_radius": t.default_radius,
-                                    "default_alt_min": t.default_alt_min,
-                                    "default_alt_max": t.default_alt_max,
-                                    "default_flags": t.default_flags,
-                                }
-
-                            }
-
-                            new_obj.conn = src_obj.conn
-                            new_obj.poly = src_obj.poly
-
+                            var new_obj = F.cloneCategory(src_obj, t, includePreferences.checked);
                             result.push(new_obj)
                             found = true;
                         }
