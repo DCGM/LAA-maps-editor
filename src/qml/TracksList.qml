@@ -558,7 +558,7 @@ Rectangle {
                     }
                     items = newItems;
                 }
-                function forEach(cb) { items.forEach(cb); }
+                function forEach(cb) { items.slice().sort(function(a, b) { return a - b; }).forEach(cb); }
                 function contains(idx) { return items.indexOf(idx) !== -1; }
                 signal selectionChanged()
                 onItemsChanged: selectionChanged()
@@ -1096,7 +1096,7 @@ Rectangle {
                     }
                     items = newItems;
                 }
-                function forEach(cb) { items.forEach(cb); }
+                function forEach(cb) { items.slice().sort(function(a, b) { return a - b; }).forEach(cb); }
                 function contains(idx) { return items.indexOf(idx) !== -1; }
                 signal selectionChanged()
                 onItemsChanged: selectionChanged()
@@ -1204,8 +1204,10 @@ Rectangle {
                     text: qsTrId("tracks-list-polygons-table-remove")
                     enabled: ((polygonsTable.selection.count > 0) && (selectedPolygonsModel.count > 0))
                     onTriggered: {
+                        var removedCount = 0;
                         polygonsTable.selection.forEach( function(rowIndex) {
-                            selectedPolygonsModel.remove(rowIndex, 1)
+                            selectedPolygonsModel.remove(rowIndex - removedCount, 1)
+                            removedCount++;
                         })
                         selectedPolygonsModel.selectedPolygonsChanged();
                     }

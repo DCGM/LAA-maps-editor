@@ -33,7 +33,7 @@ Item {
             }
             items = newItems;
         }
-        function forEach(cb) { items.forEach(cb); }
+        function forEach(cb) { items.slice().sort(function(a, b) { return a - b; }).forEach(cb); }
         function contains(idx) { return items.indexOf(idx) !== -1; }
         signal selectionChanged()
         onItemsChanged: selectionChanged()
