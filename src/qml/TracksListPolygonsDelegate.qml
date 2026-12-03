@@ -5,7 +5,7 @@ import "./components"
 
 
 Item {
-    id: item;
+    id: cell // not "item": inside the Loader below that name is Loader.item
     height: parent ? parent.height : 30
     property variant comboModel
     property variant typeModel
@@ -24,10 +24,10 @@ Item {
         anchors.margins: 4
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        elide: item.elideMode
-        text: item.value;
-        color: item.textColor
-        visible: (item.role === "did") || ((item.role === "score") && !item.selected)
+        elide: cell.elideMode
+        text: cell.value;
+        color: cell.textColor
+        visible: (cell.role === "did") || ((cell.role === "score") && !cell.selected)
     }
 
     Loader { // Initialize text editor lazily to improve performance
@@ -40,63 +40,52 @@ Item {
         Connections {
             target: cidComboLoader.item
             function onNewCid(cid) {
-                changeModel(item.row, item.role, cid)
+                changeModel(cell.row, cell.role, cid)
             }
         }
 
         Connections {
             target: cidComboLoader.item
             function onNewScore(value) {
-                changeModel(item.row, item.role, value)
+                changeModel(cell.row, cell.role, value)
             }
         }
 
-        sourceComponent: (item.role === "cid") ? polygonSelection : ((item.selected && item.role === "score") ? polygonScoreText : null)
+        sourceComponent: (cell.role === "cid") ? polygonSelection : ((cell.selected && cell.role === "score") ? polygonScoreText : null)
         Component {
             id: polygonSelection
             ComboBox {
                 id: combo
                 width: 130;
                 textRole: "name"
-                property string tableCid: parseInt(item.value);
+                model: comboModel
 
                 signal newCid(int cid);
                 signal newScore(int value);
 
-                onCurrentIndexChanged: {
-                    if (comboModel === undefined) {
-                        return;
-                    }
-
-                    var it = comboModel.get(currentIndex);
-                    if (it.cid != item.value) {
-                        newCid(it.cid);
+                function updateIndex() {
+                    for (var i = 0; i < count; i++) {
+                        if (model.get(i).cid == cell.value) {
+                            currentIndex = i;
+                            return;
+                        }
                     }
                 }
 
-                onTableCidChanged: {
-                    if (isNaN(tableCid)) {
-                        return;
+                // the value is already set when the Loader creates the combo box, so there is no change signal
+                Component.onCompleted: updateIndex()
+                Connections {
+                    target: cell
+                    function onValueChanged() { combo.updateIndex(); }
+                }
+                onCountChanged: updateIndex()
+
+                // only a choice of the user changes the data, not setting the index above
+                onActivated: (index) => {
+                    var it = model.get(index);
+                    if (it.cid != cell.value) {
+                        newCid(it.cid);
                     }
-
-                    if (tableCid < 0) {
-                        return;
-                    }
-
-                    model = comboModel
-                    var toIdx = 0;
-
-                    for (var i = 0; i < model.count; i++) {
-                        var it = model.get(i);
-                        if (it.cid == item.value) {
-                            toIdx = i;
-                            break;
-                        }
-                    }
-
-
-                    currentIndex = toIdx;
-
                 }
             }
         }
@@ -108,8 +97,8 @@ Item {
 
                 signal newCid();
                 signal newScore(int value);
-                color: item.textColor
-                text: item.value
+                color: cell.textColor
+                text: cell.value
                 onAccepted: {
                     newScore(parseInt(textinput.text, 10))
                 }
