@@ -160,5 +160,16 @@ function interpolateLegDistances(trk) {
         }
         legStart = i + 1;
     }
+// Category dst with the gates and polygons of src. With includePreferences the settings of src
+// are copied too. The time at the entry point (preparation_time) is the same for all categories,
+// so it is always copied. Fields the editor does not know are kept.
+function cloneCategory(src, dst, includePreferences) {
+    var result = JSON.parse(JSON.stringify(includePreferences ? src : dst));
+    result.name = dst.name;
+    if (src.preparation_time !== undefined) {
+        result.preparation_time = src.preparation_time;
+    }
+    result.conn = JSON.parse(JSON.stringify(src.conn));
+    result.poly = JSON.parse(JSON.stringify(src.poly));
     return result;
 }

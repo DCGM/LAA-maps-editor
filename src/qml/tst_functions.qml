@@ -33,6 +33,27 @@ Item {
             compare(merged, {"tid": 1, "speed_min": 80, "angle": 20});
             compare(base.angle, 10, "base must not change");
             compare(F.mergeKeys(undefined, {"tid": 2}), {"tid": 2});
+        function test_cloneCategory() {
+            var src = {"name": "A", "tg_tolerance": 2, "preparation_time": 240, "default_radius": 300,
+                       "conn": [{"tid": 1, "addTime": 240}], "poly": [{"cid": 1}]};
+            var dst = {"name": "B", "tg_tolerance": 5, "preparation_time": 0, "default_radius": 500,
+                       "default_speed_min": 70, "conn": [], "poly": []};
+
+            var gatesOnly = F.cloneCategory(src, dst, false);
+            compare(gatesOnly.name, "B");
+            compare(gatesOnly.tg_tolerance, 5, "own settings stay");
+            compare(gatesOnly.default_radius, 500, "own settings stay");
+            compare(gatesOnly.default_speed_min, 70, "unknown fields stay");
+            compare(gatesOnly.preparation_time, 240, "entry point time is always copied");
+            compare(gatesOnly.conn, src.conn);
+            gatesOnly.conn[0].addTime = 60;
+            compare(src.conn[0].addTime, 240, "gates are a copy");
+
+            var all = F.cloneCategory(src, dst, true);
+            compare(all.name, "B");
+            compare(all.tg_tolerance, 2);
+            compare(all.default_radius, 300);
+            compare(all.poly, src.poly);
         }
 
         function test_basename() {
