@@ -749,7 +749,7 @@ ApplicationWindow {
 
             console.log("writting " + opened_track_filename)
             file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
-            storeTrackSettings_with_dir_check(Qt.resolvedUrl(tucekSettingsCSV));
+            storeTrackSettings_with_dir_check(opened_track_filename);
 
             action();
         }
@@ -774,7 +774,7 @@ ApplicationWindow {
                 }
                 console.log("writting " + opened_track_filename)
                 file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
-                storeTrackSettings_with_dir_check(Qt.resolvedUrl(tucekSettingsCSV));
+                storeTrackSettings_with_dir_check(opened_track_filename);
 
                 action();
             } else if (button === MessageDialog.Discard) {
