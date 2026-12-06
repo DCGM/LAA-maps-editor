@@ -621,8 +621,8 @@ Rectangle {
                                     if (mouse.button === Qt.RightButton) {
                                         if (!selectionData.contains(index)) {
                                             selectionData.clear();
-                                            selectionData.select(index);
                                             listView.currentIndex = index;
+                                            selectionData.select(index);
                                         }
                                         tracksContextMenu.popup();
                                     } else {
@@ -635,8 +635,8 @@ Rectangle {
                                             }
                                         } else {
                                             selectionData.clear();
-                                            selectionData.select(index);
                                             listView.currentIndex = index;
+                                            selectionData.select(index);
                                         }
                                     }
                                 }
