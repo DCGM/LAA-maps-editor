@@ -163,6 +163,8 @@ int main(int argc, char* argv[])
         qDebug() << "translation.load() failed - falling back to English";
         if (translator.load(QLatin1String("editor_en_US"), "./")) {
             app.installTranslator(&translator);
+        } else if (translator.load(QLatin1String("editor_en_US"), QCoreApplication::applicationDirPath())) {
+            app.installTranslator(&translator);
         } else if (translator.load(QLatin1String("editor_en_US"), QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
             app.installTranslator(&translator);
         }
