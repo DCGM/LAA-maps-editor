@@ -94,7 +94,20 @@ Item {
         }
     }
 
+    // a hidden tab does not rebuild its table on every edit, it does it when it is shown again
+    property bool pointsChangedWhileHidden: false
+    onVisibleChanged: {
+        if (visible && pointsChangedWhileHidden) {
+            pointsChangedWhileHidden = false;
+            tableView.pointsChanged();
+        }
+    }
+
     onPointsChanged: {
+        if (!visible) {
+            pointsChangedWhileHidden = true;
+            return;
+        }
         if (points !== undefined) {
             pModel.clear()
             for (var i = 0; i < points.length; i++) {

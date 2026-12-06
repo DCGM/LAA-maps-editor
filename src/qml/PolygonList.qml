@@ -42,8 +42,21 @@ Item {
     }
     property alias selection: selectionData
 
+    // a hidden tab does not rebuild its table on every edit, it does it when it is shown again
+    property bool polygonsChangedWhileHidden: false
+    onVisibleChanged: {
+        if (visible && polygonsChangedWhileHidden) {
+            polygonsChangedWhileHidden = false;
+            tableView.polygonsChanged();
+        }
+    }
+
     onPolygonsChanged: {
         if (polygons === undefined) {
+            return;
+        }
+        if (!visible) {
+            polygonsChangedWhileHidden = true;
             return;
         }
         pModel.clear();
