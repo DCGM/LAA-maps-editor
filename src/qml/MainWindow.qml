@@ -133,8 +133,8 @@ ApplicationWindow {
 
                         }
                     }
-                    onObjectAdded: recentFilesMenu.insertAction(index, object)
-                    onObjectRemoved: recentFilesMenu.removeAction(object)
+                    onObjectAdded: (index, object) => recentFilesMenu.insertAction(index, object)
+                    onObjectRemoved: (index, object) => recentFilesMenu.removeAction(object)
                 }
 
 
@@ -265,7 +265,7 @@ ApplicationWindow {
                 text: qsTrId("main-menu-edit-ruler")
                 checkable: true;
                 checked: map.showRuler;
-                onCheckedChanged: {
+                onCheckedChanged: (checked) => {
                   map.showRuler = checked;
                 }
             }
@@ -276,7 +276,7 @@ ApplicationWindow {
                 text: qsTrId("main-menu-edit-autocenter")
                 checkable: true;
                 checked: true;
-                onCheckedChanged: {
+                onCheckedChanged: (checked) => {
                     map.autocenter = checked;
                 }
             }
@@ -568,15 +568,15 @@ ApplicationWindow {
                 filterCupData: cupTextDataTabs.currentIndex;
                 filterCupCategory: cupTextDataTabs.selectedCategoryIndex;
                 showTrackAnyway: main_menu_edit_show_track_always.checked
-                onPointselectedFromMap: {
+                onPointselectedFromMap: (pid) => {
                     cupTextDataTabs.pointPidSelectedFromMap = pid;
                 }
 
-                onPointMovedFromMap: {
+                onPointMovedFromMap: (new_point) => {
                     document_changed = true;
                     cupTextDataTabs.newPointPosition = new_point;
                 }
-                onConnComputedData: {
+                onConnComputedData: (connInfo) => {
                     cupTextDataTabs.computedData = connInfo;
                 }
             }
@@ -592,7 +592,7 @@ ApplicationWindow {
             mapCenterLat: map.latitude
             mapCenterLon: map.longitude
             showTrackAlways: main_menu_edit_show_track_always.checked
-            onPointsUpdated: {
+            onPointsUpdated: (p) => {
                 var tmp = {
                     "points" : p,
                     "tracks": tracks.tracks,
@@ -603,7 +603,7 @@ ApplicationWindow {
                 document_changed = true;
                 map.requestUpdate()
             }
-            onPolygonsUpdated: {
+            onPolygonsUpdated: (p) => {
                 var tmp = {
                     "points" : tracks.points,
                     "tracks": tracks.tracks,
@@ -616,7 +616,7 @@ ApplicationWindow {
 
             }
 
-            onTracksUpdated: {
+            onTracksUpdated: (t) => {
                 var tmp = {
                     "points" : tracks.points,
                     "tracks": t,
@@ -631,17 +631,17 @@ ApplicationWindow {
 
             }
 
-            onPointListItemSelected: {
+            onPointListItemSelected: (pid) => {
                 map.pointsSelectedPid = pid;
             }
-            onTrackListItemSelected: {
+            onTrackListItemSelected: (tid) => {
                 map.tracksSelectedTid = tid;
             }
-            onPolyListItemSelected: {
+            onPolyListItemSelected: (cid) => {
                 map.polySelectedCid = cid;
             }
 
-            onPointSnap: {
+            onPointSnap: (pid) => {
                 map.pointSnap = pid;
                 map.requestUpdate();
             }
@@ -665,7 +665,7 @@ ApplicationWindow {
 
     GFWDialog {
         id: gfwDialog
-        onAccepted: {
+        onAccepted: (list) => {
             map.worldfiles = list
 
         }
@@ -874,7 +874,7 @@ ApplicationWindow {
     CloneDialog {
         id: cloneDialog;
         cupData: tracks
-        onTracksUpdated: {
+        onTracksUpdated: (t) => {
             var tmp = {
                 "points" : tracks.points,
                 "tracks": t,

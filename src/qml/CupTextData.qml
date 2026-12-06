@@ -60,18 +60,18 @@ ColumnLayout {
             enableSnap: showTrackAlways;
 
 
-            onNewPoints: {
+            onNewPoints: (p) => {
                 pointsUpdated(p);
             }
 
-            onPointSelected: {
+            onPointSelected: (pid) => {
                 pointListItemSelected(pid);
             }
-            onSnapToSth: {
+            onSnapToSth: (pid) => {
                 pointSnap(pid);
             }
 
-            onNewPolygon: {
+            onNewPolygon: (p) => {
                 var newPoly = tracksData.poly;
                 var maxCid = 0;
                 for (var i = 0; i < newPoly.length; i++) {
@@ -91,14 +91,14 @@ ColumnLayout {
             polygons: (tracksData !== undefined) ? tracksData.poly : undefined;
             tracks: (tracksData !== undefined) ? tracksData.tracks : undefined;
 
-            onNewPolygons: {
+            onNewPolygons: (p) => {
                 polygonsUpdated(p);
             }
-            onPolygonSelected: {
+            onPolygonSelected: (cid) => {
                 polyListItemSelected(cid);
             }
 
-            onPolygonToPoints: {
+            onPolygonToPoints: (cid) => {
                 var polys = tracksData.poly;
 
                 var newArr = tracksData.points;
@@ -138,14 +138,14 @@ ColumnLayout {
 
         TracksList {
             cupData: tracksData;
-            onNewTracks: {
+            onNewTracks: (t) => {
                 tracksUpdated(t)
             }
-            onCategoryChanged: {
+            onCategoryChanged: (index) => {
                 selectedCategoryIndex = index;
             }
 
-            onPointSelected: {
+            onPointSelected: (tid) => {
                 trackListItemSelected(tid)
             }
 

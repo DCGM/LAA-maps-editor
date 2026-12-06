@@ -111,7 +111,7 @@ By installing, copying or other use of Software User declares he/she has read th
               */
                 text: qsTrId("about-licence")
 
-                onLinkActivated: {
+                onLinkActivated: (link) => {
                     Qt.openUrlExternally(link)
                 }
             }
