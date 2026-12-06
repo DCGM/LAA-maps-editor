@@ -756,31 +756,36 @@ ApplicationWindow {
         }
     }
 
-    MessageDialog {
+    // Not a MessageDialog: its Qt Quick implementation leaves the 40 px margins of its buttons out of its width.
+    Dialog {
         id: confirmUnsavedDialog;
         //% "Are you sure?"
         title: qsTrId("confirm-unsaved-title")
-        //% "Your changes have not been saved."
-        text: qsTrId("confirm-usaved-text")
+        anchors.centerIn: Overlay.overlay
+        modal: true
+
+        Label {
+            //% "Your changes have not been saved."
+            text: qsTrId("confirm-usaved-text")
+        }
 
         property var action; // function called on discard and after save (i.e. exit or new)
 
-        buttons: MessageDialog.Save | MessageDialog.Discard | MessageDialog.Cancel;
-        onButtonClicked: (button, role) => {
-            if (button === MessageDialog.Save) {
-                if (opened_track_filename === "") {
-                    saveFileDialog.action = action;
-                    saveFileDialog.open()
-                    return;
-                }
-                console.log("writting " + opened_track_filename)
-                file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
-                storeTrackSettings_with_dir_check(Qt.resolvedUrl(tucekSettingsCSV));
-
-                action();
-            } else if (button === MessageDialog.Discard) {
-                action();
+        standardButtons: Dialog.Save | Dialog.Discard | Dialog.Cancel;
+        onAccepted: {
+            if (opened_track_filename === "") {
+                saveFileDialog.action = action;
+                saveFileDialog.open()
+                return;
             }
+            console.log("writting " + opened_track_filename)
+            file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
+            storeTrackSettings_with_dir_check(Qt.resolvedUrl(tucekSettingsCSV));
+
+            action();
+        }
+        onDiscarded: {
+            action();
         }
     }
 
