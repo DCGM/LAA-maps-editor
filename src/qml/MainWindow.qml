@@ -345,12 +345,11 @@ ApplicationWindow {
                 checkable: true;
                 ActionGroup.group: mapTypeExclusive
                 onTriggered: {
-                    map.url = "https://%(s)d.tile.openstreetmap.org/%(zoom)d/%(x)d/%(y)d.png";
-                    map.url_subdomains = ['a','b', 'c'];
+                    map.url = "https://tile.openstreetmap.org/%(zoom)d/%(x)d/%(y)d.png";
+                    map.url_subdomains = [];
                     map.maxZoomLevel = 19
-                    map.attribution = "data &copy; <a href=\"http://openstreetmap.org\">OpenStreetMap</a> contributors, " +
-                    "<a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA</a>, "
-                    "Imagery © <a href=\"http://mapbox.com\">Mapbox</a>"
+                    map.attribution = "&copy; <a href=\"https://www.openstreetmap.org/copyright\">" +
+                    "OpenStreetMap</a> contributors"
 
                 }
                 shortcut: "Ctrl+3"
