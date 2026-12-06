@@ -1,6 +1,6 @@
-import QtQuick 2.12
+import QtQuick
 import "functions.js" as F
-import QtTest 1.12
+import QtTest
 
 Item {
 

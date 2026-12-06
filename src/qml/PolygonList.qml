@@ -109,7 +109,7 @@ Item {
         property int returnRow;
 
         onAccepted: {
-            var col = String(colorDialog.color).substring(1); // Qt6 color returns #AARRGGBB or #RRGGBB
+            var col = String(colorDialog.selectedColor).substring(1); // Qt6 color returns #AARRGGBB or #RRGGBB
             if (col.length === 8 && col.startsWith("FF")) {
                 col = col.substring(2);
             }

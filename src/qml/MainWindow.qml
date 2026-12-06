@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Controls
-import Qt.labs.platform as Platform
 import QtQuick.Dialogs
-import cz.mlich 1.0
+import cz.mlich
 import "parseCup.js" as Cup
 import "parser_fn.js" as Parser
 import "functions.js" as F
@@ -699,7 +698,7 @@ ApplicationWindow {
 
     }
 
-    Platform.MessageDialog {
+    MessageDialog {
         id: errorDialog;
         //% "Error"
         title: qsTrId("error-dialog")
@@ -709,21 +708,21 @@ ApplicationWindow {
         }
     }
 
-    Platform.FileDialog {
+    FileDialog {
         id: loadFileDialog;
         nameFilters: [
             "Laa Editor data file (*.json)"
         ]
         onAccepted: {
             document_changed = false;
-            opened_track_filename = file;
-            tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(file)))
+            opened_track_filename = selectedFile;
+            tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(selectedFile)))
             map.requestUpdate()
-            recentlyOpenedFiles.tryAppend(String(file))
+            recentlyOpenedFiles.tryAppend(String(selectedFile))
         }
     }
 
-    Platform.FileDialog {
+    FileDialog {
         id: saveFileDialog;
         nameFilters: [
             "Laa Editor data file (*.json)",
@@ -731,20 +730,20 @@ ApplicationWindow {
         ]
         defaultSuffix: "json"
 
-        fileMode: Platform.FileDialog.SaveFile
+        fileMode: FileDialog.SaveFile
         property var action; // function called
 
         onAccepted: {
-            if (currentFile.toString().endsWith(".json")) {
-                if (String(file).match(/\.json$/)) {
-                    opened_track_filename = file;
+            if (selectedFile.toString().endsWith(".json")) {
+                if (String(selectedFile).match(/\.json$/)) {
+                    opened_track_filename = selectedFile;
                 } else {
                     // FIXME: the overwrite is checked per file, but not file + suffix
                     console.log("warning overwrite is not checked")
-                    opened_track_filename = file + ".json";
+                    opened_track_filename = selectedFile + ".json";
                 }
             } else {
-                opened_track_filename = file
+                opened_track_filename = selectedFile
             }
 
 
@@ -807,7 +806,7 @@ ApplicationWindow {
         buttons: MessageDialog.Ok
     }
 
-    Platform.FileDialog {
+    FileDialog {
         id: importFileDialog
         nameFilters: [
             "Any supported format (*.cup *.gpx *.kml *.igc)",
@@ -819,25 +818,25 @@ ApplicationWindow {
         ]
 
         onAccepted: {
-            var str = String(file);
+            var str = String(selectedFile);
             if (str.match(/\.cup$/i)) {
-                importCup(file);
+                importCup(selectedFile);
             } else if (str.match(/\.kml$/i)) {
-                importKml(file)
+                importKml(selectedFile)
             } else if (str.match(/\.gpx$/i)) {
-                importGpx(file)
+                importGpx(selectedFile)
             } else if (str.match(/\.igc$/i)) {
-                importIgc(file)
+                importIgc(selectedFile)
             } else {
-                console.error("unsupported file format (please rename file): " + file)
+                console.error("unsupported file format (please rename file): " + selectedFile)
             }
         }
 
     }
 
-    Platform.FileDialog {
+    FileDialog {
         id: exportFileDialog;
-        fileMode: Platform.FileDialog.SaveFile
+        fileMode: FileDialog.SaveFile
 
         nameFilters: [
             "Keyhole Markup Language (*.kml)",
@@ -847,25 +846,27 @@ ApplicationWindow {
             "HTML Table (*.html)",
         ]
         onAccepted: {
-            console.log("Export: " + exportFileDialog.selectedNameFilterIndex + " " + exportFileDialog.selectedNameFilter + " " + file)
-            switch(exportFileDialog.selectedNameFilterIndex) {
+            console.log("Export: " + exportFileDialog.selectedNameFilter.index + " "
+                        + exportFileDialog.selectedNameFilter.name + " " + selectedFile)
+            switch(exportFileDialog.selectedNameFilter.index) {
             case 0:
-                exportKml(file);
+                exportKml(selectedFile);
                 break;
             case 1:
-                exportGpx(file);
+                exportGpx(selectedFile);
                 break;
             case 2:
-                exportGpxRoute(file);
+                exportGpxRoute(selectedFile);
                 break;
             case 3:
-                exportCup(file);
+                exportCup(selectedFile);
                 break;
             case 4:
-                exportHtmlTable(file);
+                exportHtmlTable(selectedFile);
                 break;
             default:
-                console.error("unsupported file format (please add file extension)" + exportFileDialog.selectedNameFilter)
+                console.error("unsupported file format (please add file extension)"
+                              + exportFileDialog.selectedNameFilter.name)
                 break;
             }
         }
