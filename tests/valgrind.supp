@@ -9,9 +9,3 @@
    ...
    fun:dlopen*
 }
-# Qt 6.8.3 reads an uninitialised value when a Menu becomes visible or opens (not seen with Qt 6.10).
-{
-   qt68-quickmenu-update-text-padding
-   Memcheck:Cond
-   fun:*QQuickMenuPrivate*updateTextPadding*
-}
