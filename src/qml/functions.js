@@ -136,51 +136,6 @@ function navigationTableRows(trk, points) {
     return rows;
 }
 
-// Distances of the gates of one category with each leg total kept and spread over its gates.
-// A leg ends at a known point (turn point or time gate). The organizer sets a rounded distance
-// of the leg; the hidden gates in the leg get their share in proportion to the real length, so
-// the times at the hidden gates fit the rounded distance. Returns one distance per conn.
-function interpolateLegDistances(trk) {
-    var conns = trk.conn;
-    var result = [];
-    var legStart = 0;
-    var usedSum = 0; // distance used by the editor since the start
-    var knownSum = 0; // rounded distance of the previous known point
-
-    for (var i = 0; i < conns.length; i++) {
-        var c = conns[i];
-        result.push(c.distance);
-        usedSum += (c.distance < 0) ? c.computed_distance : c.distance;
-
-        var flags = (c.flags < 0) ? trk.default_flags : c.flags;
-        var known = getFlagsByIndex(0, flags) || getFlagsByIndex(1, flags);
-        if (!known) {
-            continue;
-        }
-
-        // rounding the sum since the start, not each leg, so the rounding errors do not add up
-        var target = Math.round(usedSum) - knownSum;
-        knownSum = Math.round(usedSum);
-
-        var real = 0;
-        var j;
-        for (j = legStart; j <= i; j++) {
-            real += conns[j].computed_distance;
-        }
-
-        if (i > legStart && real > 0) {
-            var assigned = 0;
-            for (j = legStart; j < i; j++) {
-                result[j] = Math.round(conns[j].computed_distance * target / real);
-                assigned += result[j];
-            }
-            result[i] = target - assigned;
-        }
-        legStart = i + 1;
-    }
-    return result;
-}
-
 // Category dst with the gates and polygons of src. With includePreferences the settings of src
 // are copied too. The time at the entry point (preparation_time) is the same for all categories,
 // so it is always copied. Fields the editor does not know are kept.
