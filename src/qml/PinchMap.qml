@@ -1,7 +1,7 @@
-import QtQuick 2.9
+import QtQuick
 import "functions.js" as F
 import "geom.js" as G
-import cz.mlich 1.0
+import cz.mlich
 import "./components"
 
 

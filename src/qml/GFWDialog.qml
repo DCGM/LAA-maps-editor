@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Qt.labs.platform as Platform
+import QtQuick.Dialogs
 
 ApplicationWindow {
     id: dialog;
@@ -44,9 +44,9 @@ ApplicationWindow {
         onItemsChanged: selectionChanged()
     }
 
-    Platform.FileDialog {
+    FileDialog {
         id: imageFileDialog;
-        fileMode: Platform.FileDialog.OpenFiles
+        fileMode: FileDialog.OpenFiles
         nameFilters: [
             //% "Images"
             qsTrId("gfw-dialog-browse-image-images")+"(*.jpg *.png *.gif)",
@@ -54,8 +54,8 @@ ApplicationWindow {
             qsTrId("gfw-dialog-browse-image-all-files")+" (*)"
         ]
         onAccepted: {
-            for (var i = 0; i < files.length; ++i) {
-                var fn = files[i];
+            for (var i = 0; i < selectedFiles.length; ++i) {
+                var fn = String(selectedFiles[i]);
                 var ext_regexp = /\.[^/.]+$/;
                 var match = String(fn).match(ext_regexp);
                 var fw = fn.replace(ext_regexp, "")
