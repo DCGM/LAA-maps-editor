@@ -527,13 +527,12 @@ Rectangle {
     }
 
     function tileUrl(tx, ty) {
-        var imageUrl = tileUrlMultiple(tx, ty, url, true)
-        for (var i = 0; i < imageCache.length; i++) {
-            if (imageCache[i].cacheUrl === imageUrl) {
-                // console.log("Cache hit:", imageUrl)
-                imageCache[i].lastHit = new Date();
-                return imageCache[i].source
-            }
+        var imageUrl = String(tileUrlMultiple(tx, ty, url, true))
+        var cachedImage = imageCache[imageUrl]
+        if (cachedImage !== undefined) {
+            // console.log("Cache hit:", imageUrl)
+            cachedImage.lastHit = new Date();
+            return cachedImage.source
         }
 
         // console.log("cache miss ("+imageCache.length+"): " + imageUrl )
@@ -545,27 +544,29 @@ Rectangle {
                     visible: false;
                     source: "' + imageUrl + '"
                 }', parent, "dynamicImage")
-        imageCache.push(newImage)
+        imageCache[imageUrl] = newImage
         return newImage.source;
     }
 
     function cleanCache() {
-        if (imageCache.length < 100) {
+        var cachedUrls = Object.keys(imageCache)
+        if (cachedUrls.length < 100) {
             return;
         }
         var someTimeAgo = new Date().getTime() - 60000;
 
-        for (var i = 0; i < imageCache.length; i++) {
-            if (imageCache[i].lastHit.getTime() < someTimeAgo) {
-                // console.log("Removing stale cache item: " + imageCache[i].cacheUrl);
-                imageCache[i].destroy();
-                imageCache.splice(i, 1);
+        for (var i = 0; i < cachedUrls.length; i++) {
+            var cachedImage = imageCache[cachedUrls[i]]
+            if (cachedImage.lastHit.getTime() < someTimeAgo) {
+                // console.log("Removing stale cache item: " + cachedUrls[i]);
+                cachedImage.destroy();
+                delete imageCache[cachedUrls[i]];
             }
         }
-        console.log("after cleanup imageCache.length: " + imageCache.length)
+        console.log("after cleanup imageCache size: " + Object.keys(imageCache).length)
     }
 
-    property var imageCache: []
+    property var imageCache: ({})
 
 
     function tileUrlMultiple(tx, ty, baseUrl, first) {
