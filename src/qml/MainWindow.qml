@@ -733,14 +733,9 @@ ApplicationWindow {
         property var action; // function called
 
         onAccepted: {
-            if (selectedFile.toString().endsWith(".json")) {
-                if (String(selectedFile).match(/\.json$/)) {
-                    opened_track_filename = selectedFile;
-                } else {
-                    // FIXME: the overwrite is checked per file, but not file + suffix
-                    console.log("warning overwrite is not checked")
-                    opened_track_filename = selectedFile + ".json";
-                }
+            if (saveFileDialog.selectedNameFilter.index === 0) {
+                // FIXME: the overwrite is checked per file, but not file + suffix
+                opened_track_filename = F.addExtension(selectedFile, "json");
             } else {
                 opened_track_filename = selectedFile
             }
@@ -849,19 +844,19 @@ ApplicationWindow {
                         + exportFileDialog.selectedNameFilter.name + " " + selectedFile)
             switch(exportFileDialog.selectedNameFilter.index) {
             case 0:
-                exportKml(selectedFile);
+                exportKml(F.addExtension(selectedFile, "kml"));
                 break;
             case 1:
-                exportGpx(selectedFile);
+                exportGpx(F.addExtension(selectedFile, "gpx"));
                 break;
             case 2:
-                exportGpxRoute(selectedFile);
+                exportGpxRoute(F.addExtension(selectedFile, "gpx"));
                 break;
             case 3:
-                exportCup(selectedFile);
+                exportCup(F.addExtension(selectedFile, "cup"));
                 break;
             case 4:
-                exportHtmlTable(selectedFile);
+                exportHtmlTable(F.addExtension(selectedFile, "html"));
                 break;
             default:
                 console.error("unsupported file format (please add file extension)"

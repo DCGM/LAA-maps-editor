@@ -12,6 +12,15 @@ function basename(path) {
     return String(path).replace(/.*\/|\.[^.]*$/g, '');
 }
 
+// Adds the extension to a file name that does not end with it. Some file dialogs do not apply defaultSuffix.
+function addExtension(fileUrl, extension) {
+    var name = String(fileUrl);
+    if (name.toLowerCase().endsWith("." + extension)) {
+        return name;
+    }
+    return name + "." + extension;
+}
+
 function addSlashes(input) {
     return String(input).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
