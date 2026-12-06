@@ -71,7 +71,7 @@ ColumnLayout {
             }
 
             onNewPolygon: {
-                var newPoly = tracksData.poly;
+                var newPoly = tracksData.poly.slice();
                 var maxCid = 0;
                 for (var i = 0; i < newPoly.length; i++) {
                     var item = newPoly[i];
