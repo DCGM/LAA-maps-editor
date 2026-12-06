@@ -977,7 +977,7 @@ ApplicationWindow {
 
         var wpts = cupData.waypoints;
 
-        var newArr = tracks.points;
+        var newArr = tracks.points.slice();
         var maxPid = 0;
         var i = 0;
         for (i = 0; i < newArr.length; i++) {
@@ -1002,6 +1002,7 @@ ApplicationWindow {
 
         }
         tracks = tmp;
+        document_changed = true;
         map.requestUpdate()
 
     }
@@ -1018,7 +1019,7 @@ ApplicationWindow {
         var kmlpts = kml.points;
 
 
-        var newPoints = tracks.points;
+        var newPoints = tracks.points.slice();
         var maxPid = 0;
         var i = 0;
         var item;
@@ -1038,7 +1039,7 @@ ApplicationWindow {
                         })
         }
 
-        var newPoly = tracks.poly;
+        var newPoly = tracks.poly.slice();
         var maxCid = 0;
         for (i = 0; i < newPoly.length; i++) {
             item = newPoly[i];
@@ -1064,6 +1065,7 @@ ApplicationWindow {
             "tracks": tracks.tracks,
         }
         tracks = tmp;
+        document_changed = true;
         map.requestUpdate()
 
     }
@@ -1080,7 +1082,7 @@ ApplicationWindow {
 
         var kmlpts = gpx.points;
 
-        var newPoints = tracks.points;
+        var newPoints = tracks.points.slice();
         var maxPid = 0;
         var i = 0;
         var item;
@@ -1100,7 +1102,7 @@ ApplicationWindow {
                         })
         }
 
-        var newPoly = tracks.poly;
+        var newPoly = tracks.poly.slice();
         var maxCid = 0;
         for (i = 0; i < newPoly.length; i++) {
             item = newPoly[i];
@@ -1126,6 +1128,7 @@ ApplicationWindow {
             "tracks": tracks.tracks,
         }
         tracks = tmp;
+        document_changed = true;
         map.requestUpdate()
 
 
@@ -1445,7 +1448,7 @@ ApplicationWindow {
     function importIgc(filename) {
         igcFile.load(filename);
 
-        var newArr = tracks.poly;
+        var newArr = tracks.poly.slice();
         var maxCid = 0;
         for (var i = 0; i < newArr.length; i++) {
             var item = newArr[i];
@@ -1478,6 +1481,7 @@ ApplicationWindow {
 
         }
         tracks = tmp;
+        document_changed = true;
         map.requestUpdate()
 
 
