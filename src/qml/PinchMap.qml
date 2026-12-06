@@ -119,7 +119,7 @@ Rectangle {
             return;
         }
 
-        var item = getPtByPid(pointsSelectedPid, trackModel.points)
+        var item = F.getPtByPid(pointsSelectedPid, trackModel.points)
 
         if (item !== undefined) {
             pointsSelectedLat = item.lat
@@ -155,7 +155,7 @@ Rectangle {
         for (var i = 0; i < conns.length; i++) {
             var conn = conns[i];
             if (conn.tid === tracksSelectedTid) {
-                var item = getPtByPid(conn.pid, trackModel.points)
+                var item = F.getPtByPid(conn.pid, trackModel.points)
                 if (item !== undefined) {
                     setCenterLatLon(item.lat, item.lon)
                 }
@@ -810,17 +810,6 @@ Rectangle {
         endPoint:  getMappointFromCoord(0, 0)
     }
 
-    function getPtByPid(pid, points) {
-        for (var i = 0; i < points.length; i++) {
-            var item = points[i]
-            if (item.pid === pid) {
-                return item;
-            }
-        }
-        return points[0]; // return first item as combobox displays first anyway
-    }
-
-
     function getAngleByIdx(idx, trackinfo) {
         for (var i = 0; i < trackinfo.length; i++) {
             var item = trackinfo[i];
@@ -964,14 +953,14 @@ Rectangle {
 
 
                     if (pointSnap >= 0) {
-                        var item = getPtByPid(pointSnap, points);
+                        var item = F.getPtByPid(pointSnap, points);
                         if (item !== undefined) {
                             pointsSelectedLat = snapLat = item.lat;
                             pointsSelectedLon = snapLon = item.lon;
                         }
                     }
 
-                    var item = getPtByPid(c.pid, points);
+                    var item = F.getPtByPid(c.pid, points);
                     if (item !== undefined) {
                         screenPoint = getMappointFromCoord(item.lat, item.lon)
                         ctx.moveTo(screenPoint[0], screenPoint[1])
@@ -980,9 +969,10 @@ Rectangle {
 
                     var prevItem = item;
 
-                    if (conns.length >= 2) {
+                    if ((conns.length >= 2) && (prevItem !== undefined)
+                            && (F.getPtByPid(conns[1].pid, points) !== undefined)) {
                         var c = conns[1];
-                        var item = getPtByPid(c.pid, points);
+                        var item = F.getPtByPid(c.pid, points);
 
                         var angle = -1;
                         switch (c.type) {
@@ -1004,7 +994,7 @@ Rectangle {
                         case "arc2":
 
                             var cw = (c.type === "arc1")
-                            var center = getPtByPid(c.ptr, points);
+                            var center = F.getPtByPid(c.ptr, points);
                             if (center !== undefined) {
 
                                 var tmp = G.insertMidArc(center.lat, center.lon, item.lat, item.lon, prevItem.lat, prevItem.lon, cw);
@@ -1042,8 +1032,14 @@ Rectangle {
 
                     for (var i = 1; i < conns.length; i++) {
                         var c = conns[i];
-                        var item = getPtByPid(c.pid, points);
+                        var item = F.getPtByPid(c.pid, points);
                         if (item === undefined) {
+                            continue;
+                        }
+                        if (prevItem === undefined) {
+                            screenPoint = getMappointFromCoord(item.lat, item.lon)
+                            ctx.moveTo(screenPoint[0], screenPoint[1])
+                            prevItem = item;
                             continue;
                         }
 
@@ -1129,7 +1125,7 @@ Rectangle {
                             var tmpArray = []
 
                             var cw = (c.type === "arc1")
-                            var center = getPtByPid(c.ptr, points);
+                            var center = F.getPtByPid(c.ptr, points);
                             if (center === undefined) {
                                 ctx.moveTo(screenPoint[0], screenPoint[1])
                             } else {
@@ -1290,13 +1286,13 @@ Rectangle {
                     /////////////// turn points and time gates
                     ctx.beginPath()
                     var c = conns[0];
-                    var item = getPtByPid(c.pid, points);
+                    var item = F.getPtByPid(c.pid, points);
                     var prevItem = item;
 
                     var tp_enabled = getFlags(c.flags, tracks.default_flags, 0)
                     var radius = (c.radius < 0) ? tracks.default_radius : c.radius;
 
-                    if (tp_enabled) {
+                    if (tp_enabled && (item !== undefined)) {
                         // kruznice
                         ctx.strokeStyle= ((filterCupData === 2) && (tracksSelectedTid === c.tid)) ? "#cc0000" : "#0000cc"
                         ctx.beginPath();
@@ -1333,14 +1329,14 @@ Rectangle {
 
                     if (conns.length >= 2) {
                         var c2 = conns[1];
-                        item = getPtByPid(c2.pid, points);
+                        item = F.getPtByPid(c2.pid, points);
 
                         var show_gate = (c.flags > 1)
                         if (c.flags < 0) {
                             show_gate = (tracks.default_flags > 1)
                         }
 
-                        if (show_gate) {
+                        if (show_gate && (prevItem !== undefined) && (item !== undefined)) {
                             //                        var tg_enabled = getFlags(c.flags, tracks.default_flags, 1);
                             //                        var sg_enabled = getFlags(c.flags, tracks.default_flags, 2);
                             //                        if (tg_enabled || sg_enabled) {
@@ -1396,14 +1392,17 @@ Rectangle {
 
                         for (var i = 1; i < conns.length; i++) {
                             var c = conns[i];
-                            var item = getPtByPid(c.pid, points);
+                            var item = F.getPtByPid(c.pid, points);
+                            if (item === undefined) {
+                                continue;
+                            }
 
                             var tp_enabled = getFlags(c.flags, tracks.default_flags, 0)
                             //                            var tg_enabled = getFlags(c.flags, tracks.default_flags, 1)
                             //                            var sg_enabled = getFlags(c.flags, tracks.default_flags, 2)
                             var radius = (c.radius < 0) ? tracks.default_radius : c.radius;
                             var prev = conns[i-1];
-                            var prevItem = getPtByPid(prev.pid, points)
+                            var prevItem = F.getPtByPid(prev.pid, points)
 
 
                             if (tp_enabled) {
@@ -1515,8 +1514,8 @@ Rectangle {
                 // draw polygons enabled for selected category
                 if (enabledPoly !== undefined && enabledPoly.length > 0) {
 
-                    var polyData = {};
                     for (var i = 0; i < enabledPoly.length; i++) {
+                        var polyData = {};
                         var ep = enabledPoly[i]
                         var polyId = ep.cid;
                         for (var j = 0; j < poly.length; j++) {

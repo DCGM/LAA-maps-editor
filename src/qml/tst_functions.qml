@@ -56,6 +56,33 @@ Item {
             compare(all.tg_tolerance, 2);
             compare(all.default_radius, 300);
             compare(all.poly, src.poly);
+        function test_getPtByPid() {
+            var points = [{"pid": 1, "name": "TP1"}, {"pid": 7, "name": "TP7"}];
+            compare(F.getPtByPid(7, points).name, "TP7");
+            compare(F.getPtByPid(3, points), undefined, "a missing point must not fall back to the first one");
+        }
+
+        function test_categoriesUsingPoint() {
+            var tracks = [
+                {"name": "A", "conn": [{"pid": 1, "type": "line", "ptr": -1}, {"pid": 2, "type": "line", "ptr": 5}]},
+                {"name": "B", "conn": [{"pid": 2, "type": "arc1", "ptr": 5}]},
+                {"name": "C", "conn": []}
+            ];
+            compare(F.categoriesUsingPoint(1, tracks), ["A"]);
+            compare(F.categoriesUsingPoint(2, tracks), ["A", "B"]);
+            compare(F.categoriesUsingPoint(5, tracks), ["B"], "the centre of an arc is a point too");
+            compare(F.categoriesUsingPoint(9, tracks), []);
+        }
+
+        function test_categoriesUsingPolygon() {
+            var tracks = [
+                {"name": "A", "conn": [{"pid": 1, "type": "polyline", "ptr": 3}], "poly": []},
+                {"name": "B", "conn": [{"pid": 3, "type": "line", "ptr": 4}], "poly": [{"cid": 4, "score": 0}]},
+                {"name": "C", "conn": []}
+            ];
+            compare(F.categoriesUsingPolygon(3, tracks), ["A"], "pid 3 in B is a point, not the polygon");
+            compare(F.categoriesUsingPolygon(4, tracks), ["B"]);
+            compare(F.categoriesUsingPolygon(9, tracks), []);
         }
 
         function test_basename() {

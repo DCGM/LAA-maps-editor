@@ -2,10 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "functions.js" as F
 
 Item {
     id: tableView
     property variant polygons
+    property variant tracks
 
     signal polygonSelected(int cid);
 
@@ -65,6 +67,41 @@ Item {
                 polygonSelected(item.cid)
             })
         }
+    }
+
+    function removeSelectedPolygons() {
+        var usedPolygons = [];
+        tableView.selection.forEach(function(rowIndex) {
+            var item = pModel.get(rowIndex);
+            var categories = (tracks !== undefined) ? F.categoriesUsingPolygon(item.cid, tracks) : [];
+            if (categories.length > 0) {
+                usedPolygons.push(item.name + ": " + categories.join(", "));
+            }
+        })
+        if (usedPolygons.length > 0) {
+            usedPolygonsDialog.informativeText = usedPolygons.join("\n");
+            usedPolygonsDialog.open();
+            return;
+        }
+
+        var removedCount = 0;
+        tableView.selection.forEach( function(rowIndex) {
+            pModel.remove(rowIndex-removedCount, 1)
+            removedCount++;
+
+        } )
+        tableView.selection.clear();
+        pModel.polygonsChanged();
+    }
+
+    MessageDialog {
+        id: usedPolygonsDialog
+        objectName: "usedPolygonsDialog"
+        //% "Polygons are used in tracks"
+        title: qsTrId("polygon-list-used-title")
+        //% "Remove the polygons from the tracks of these categories first."
+        text: qsTrId("polygon-list-used-text")
+        buttons: MessageDialog.Ok
     }
 
     ColorDialog {
@@ -138,16 +175,7 @@ Item {
             //% "Remove polygon"
             text: qsTrId("polygon-list-remove-polygon")
             enabled: (tableView.selection.count > 0)
-            onTriggered: {
-                var removedCount = 0;
-                tableView.selection.forEach( function(rowIndex) {
-                    pModel.remove(rowIndex-removedCount, 1)
-                    removedCount++;
-
-                } )
-                tableView.selection.clear();
-                pModel.polygonsChanged();
-            }
+            onTriggered: removeSelectedPolygons()
         }
 
     }

@@ -25,7 +25,7 @@ Item {
         elide: editableDelegate.elideMode
         text: getStyledData(editableDelegate.value, editableDelegate.role) // zobrazi se ruzne podle role
         color: editableDelegate.textColor
-        visible: !editableDelegate.selected
+        visible: !editableDelegate.selected || (editableDelegate.role === "pid")
     }
     Loader { // Initialize text editor lazily to improve performance
         id: loaderEditor
@@ -50,9 +50,6 @@ Item {
                         changeModel(editableDelegate.row, editableDelegate.role, loaderEditor.item.text)
                     }
                     break;
-                case "pid":
-                    console.log("Cannot change point id"); // neni mozne prepsat pid
-                    break;
                 case "lat":
                     changeModel(editableDelegate.row, editableDelegate.role, G.DMStoFloat(loaderEditor.item.text))
                     break;
@@ -66,7 +63,7 @@ Item {
 
             }
         }
-        sourceComponent: editableDelegate.selected ? editor : null
+        sourceComponent: (editableDelegate.selected && (editableDelegate.role !== "pid")) ? editor : null
         Component {
             id: editor
             TextInput {
