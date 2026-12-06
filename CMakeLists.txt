@@ -93,6 +93,14 @@ add_test(NAME ui_screenshots COMMAND editor)
 set_tests_properties(ui_screenshots PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/screenshots.steps;EDITOR_SCREENSHOT_DIR=${CMAKE_CURRENT_BINARY_DIR}/screenshots"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
+
+add_executable(tst_filereader
+  tests/tst_filereader.cpp
+  src/filereader.cpp
+)
+target_include_directories(tst_filereader PRIVATE src)
+target_link_libraries(tst_filereader PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME tst_filereader COMMAND tst_filereader)
 set_target_properties(atest-editor PROPERTIES COMPILE_DEFINITIONS RUN_TESTS=1)
 
 
