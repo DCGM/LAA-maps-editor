@@ -56,6 +56,8 @@ Item {
             compare(all.tg_tolerance, 2);
             compare(all.default_radius, 300);
             compare(all.poly, src.poly);
+        }
+
         function test_getPtByPid() {
             var points = [{"pid": 1, "name": "TP1"}, {"pid": 7, "name": "TP7"}];
             compare(F.getPtByPid(7, points).name, "TP7");

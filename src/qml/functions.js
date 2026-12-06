@@ -184,6 +184,8 @@ function cloneCategory(src, dst, includePreferences) {
     result.conn = JSON.parse(JSON.stringify(src.conn));
     result.poly = JSON.parse(JSON.stringify(src.poly));
     return result;
+}
+
 function getPtByPid(pid, points) {
     for (var i = 0; i < points.length; i++) {
         var item = points[i];
