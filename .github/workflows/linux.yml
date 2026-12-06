@@ -43,15 +43,43 @@ jobs:
         QV4_FORCE_INTERPRETER: 1
         QT_ENABLE_REGEXP_JIT: 0
       run: >
-        ctest --test-dir build --output-on-failure --timeout 1200 --output-junit test-results/junit.xml
+        ctest --test-dir build --output-on-failure --timeout 1200
         -T memcheck --overwrite MemoryCheckCommand=/usr/bin/valgrind
         --overwrite "MemoryCheckCommandOptions=--error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite
         --suppressions=${{ github.workspace }}/tests/valgrind.supp"
+    - name: Valgrind report
+      if: failure() && matrix.check == 'valgrind'
+      run: |
+        for log in build/Testing/Temporary/MemoryChecker.*.log; do
+          grep -q 'ERROR SUMMARY: [1-9]' "$log" || continue
+          { echo "### $log"; echo '```'; grep -v '^==[0-9]*== *$' "$log" | head -200; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        done
+    - name: Upload valgrind logs
+      if: failure() && matrix.check == 'valgrind'
+      uses: actions/upload-artifact@v4
+      with:
+        name: valgrind-logs
+        path: build/Testing/Temporary/MemoryChecker.*.log
     - name: Test summary
-      if: always()
+      if: always() && matrix.check != 'valgrind'
       uses: test-summary/action@v2
       with:
         paths: build/test-results/junit.xml
+    - name: Screenshot page
+      if: always() && matrix.check == 'release'
+      run: tests/screenshots-html.sh build/screenshots screenshots.html "Editor screenshots ${GITHUB_SHA::7}"
+    - name: Upload screenshot page
+      id: screenshots
+      if: always() && matrix.check == 'release'
+      uses: actions/upload-artifact@v7
+      with:
+        path: screenshots.html
+        archive: false
+    - name: Link the screenshot page
+      if: always() && matrix.check == 'release' && steps.screenshots.outputs.artifact-url != ''
+      run: |
+        echo "### [Screenshots](${{ steps.screenshots.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
+        ls build/screenshots 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
     - name: Coverage report
       if: matrix.check == 'coverage'
       run: |
