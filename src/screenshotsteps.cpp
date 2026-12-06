@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
 #include <QIcon>
 #include <QImage>
 #include <QQmlContext>
@@ -79,7 +80,11 @@ void ScreenshotSteps::runNextStep()
         }
     } else if (command == QLatin1String("shot")) {
         const QString path = m_outputDir + QLatin1Char('/') + argument + QLatin1String(".png");
-        if (!m_window->grabWindow().save(path)) {
+        QQuickWindow* window = qobject_cast<QQuickWindow*>(QGuiApplication::modalWindow());
+        if (window == nullptr) {
+            window = m_window;
+        }
+        if (!window->grabWindow().save(path)) {
             fail("cannot save " + path);
         }
     } else {

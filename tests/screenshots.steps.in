@@ -20,3 +20,21 @@ shot 03-polygons
 js cupTextDataTabs.currentIndex = 2
 wait 300
 shot 04-tracks
+
+# Dialogs are separate windows: shot saves the modal dialog shown last.
+# contentData[0] and [1] of the Clone dialog select the source and the destination categories.
+js cloneDialog.show()
+js cloneDialog.contentData[0].select(cloneDialog.contentData[0].model.index(0, 0), ItemSelectionModel.Select)
+js cloneDialog.contentData[1].select(cloneDialog.contentData[1].model.index(1, 0), ItemSelectionModel.Select)
+js cloneDialog.contentData[1].select(cloneDialog.contentData[1].model.index(2, 0), ItemSelectionModel.Select)
+js cloneDialog.contentData[1].select(cloneDialog.contentData[1].model.index(3, 0), ItemSelectionModel.Select)
+wait 300
+shot 05-clone-dialog
+js cloneDialog.close()
+
+# The Tracks tab: children[0] is the category, children[1] the Preferences button with the dialog in resources[0].
+js cupTextDataTabs.children[1].children[2].children[0].currentIndex = 8
+js cupTextDataTabs.children[1].children[2].children[1].clicked()
+wait 300
+shot 06-preferences
+js cupTextDataTabs.children[1].children[2].children[1].resources[0].close()

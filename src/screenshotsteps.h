@@ -11,7 +11,8 @@ class QQuickWindow;
 //   size WIDTH HEIGHT  resize the window
 //   wait MS            wait before the next step
 //   js EXPRESSION      evaluate a QML expression in the context of the root object, for example app.pages.push(...)
-//   shot NAME          save the window to OUTPUT_DIR/NAME.png (default: the current directory)
+//   shot NAME          save the window to OUTPUT_DIR/NAME.png (default: the current directory);
+//                      if a modal dialog is open, save the dialog shown last instead
 class ScreenshotSteps : public QObject {
     Q_OBJECT
 

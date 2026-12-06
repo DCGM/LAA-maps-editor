@@ -86,7 +86,7 @@ target_include_directories(tst_igc PRIVATE src)
 target_link_libraries(tst_igc PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME tst_igc COMMAND tst_igc)
 
-# UI screenshots: the editor opens a track, shows each tab and saves it to screenshots/NAME.png.
+# UI screenshots: the editor opens a track, shows each tab and dialog and saves it to screenshots/NAME.png.
 # A QML error fails the test.
 configure_file(tests/screenshots.steps.in screenshots.steps @ONLY)
 add_test(NAME ui_screenshots COMMAND editor)
