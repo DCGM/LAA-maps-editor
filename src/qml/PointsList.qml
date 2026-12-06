@@ -71,8 +71,8 @@ Item {
         for (var i = 0; i < pModel.count; i++) {
             var item = pModel.get(i);
             if (item.pid === pid) {
-                pModel.setProperty(i, "lat", newPointPosition.lat)
-                pModel.setProperty(i, "lon", newPointPosition.lon)
+                // one change, so the whole document is rebuilt once and not for lat and again for lon
+                pModel.set(i, {"lat": newPointPosition.lat, "lon": newPointPosition.lon})
                 listView.currentIndex = i;
                 return;
             }
