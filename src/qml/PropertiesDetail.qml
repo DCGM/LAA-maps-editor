@@ -14,7 +14,9 @@ ApplicationWindow {
     minimumWidth: 800
     minimumHeight: 600
     width: (leftSide.childrenRect.width + 2* leftSide.anchors.margins + rightSide.childrenRect.width + 2* rightSide.anchors.margins);
-    height: Math.max(leftSide.childrenRect.height + 2* leftSide.anchors.margins, rightSide.childrenRect.height + 2* rightSide.anchors.margins)
+    height: Math.max(leftSide.childrenRect.height + 2* leftSide.anchors.margins,
+                     rightSide.childrenRect.height + 2* rightSide.anchors.margins
+                     + buttonsRow.height + buttonsRow.anchors.margins)
 
 
     signal accepted();
@@ -91,7 +93,6 @@ ApplicationWindow {
         anchors.left: parent.left;
         anchors.top: parent.top;
         anchors.bottom: buttonsRow.top
-        anchors.right: parent.horizontaCenter
         anchors.margins: 10;
         spacing: 5;
         columns: 2;
@@ -274,7 +275,7 @@ ApplicationWindow {
     Grid {
         id: rightSide
         anchors.right: parent.right;
-        anchors.left: parent.horizontalCenter;
+        anchors.left: leftSide.right;
         anchors.top: parent.top;
         anchors.bottom: buttonsRow.top;
         anchors.margins: 10;
