@@ -101,7 +101,7 @@ ApplicationWindow {
                 id: recentFilesMenu
                 //% "&Recently opened"
                 title: qsTrId("main-file-load-recent");
-                visible: recentlyOpenedFiles.count > 0
+                enabled: recentlyOpenedFiles.count > 0
 
                 Instantiator {
                     model: recentlyOpenedFiles
