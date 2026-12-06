@@ -99,7 +99,7 @@ ColumnLayout {
             onPolygonToPoints: {
                 var polys = tracksData.poly;
 
-                var newArr = tracksData.points;
+                var newArr = tracksData.points.slice();
                 var maxPid = 0;
                 for (var i = 0; i < newArr.length; i++) {
                     var item = newArr[i];
