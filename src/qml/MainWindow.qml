@@ -124,21 +124,14 @@ ApplicationWindow {
                             if (document_changed) {
                                 confirmUnsavedDialog.action = function() {
                                     console.log("Loading " + file)
-                                    document_changed = false;
-                                    opened_track_filename = file;
-                                    tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(file)))
-                                    map.requestUpdate()
-
+                                    loadRecentFile(file);
                                 }
 
                                 confirmUnsavedDialog.open();
                                 return;
                             }
 
-                            document_changed = false;
-                            opened_track_filename = file;
-                            tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(file)))
-                            map.requestUpdate()
+                            loadRecentFile(file);
 
 
 
@@ -804,6 +797,16 @@ ApplicationWindow {
 
 
     MessageDialog {
+        id: loadErrorDialog
+        property string fileName
+        //% "Error"
+        title: qsTrId("error-dialog")
+        //% "Cannot open the file %1. It has been removed from the recently opened files."
+        text: qsTrId("load-error-text").arg(fileName)
+        buttons: MessageDialog.Ok
+    }
+
+    MessageDialog {
         id: saveErrorDialog
         property string fileName
         //% "Error"
@@ -995,6 +998,29 @@ ApplicationWindow {
 
         map.requestUpdate()
 
+    }
+
+    // A file that cannot be read or parsed is removed from the recently opened files; the document stays as it is.
+    function loadRecentFile(file) {
+        var loaded;
+        try {
+            loaded = JSON.parse(file_reader.read(Qt.resolvedUrl(file)));
+        } catch (e) {
+            console.warn("Cannot load " + file + ": " + e.message);
+            for (var i = recentlyOpenedFiles.count - 1; i >= 0; i--) {
+                if (recentlyOpenedFiles.get(i).file === file) {
+                    recentlyOpenedFiles.remove(i);
+                }
+            }
+            config.set("recentFiles", recentlyOpenedFiles.jsonGet())
+            loadErrorDialog.fileName = file;
+            loadErrorDialog.open();
+            return;
+        }
+        document_changed = false;
+        opened_track_filename = file;
+        tracks = loaded;
+        map.requestUpdate()
     }
 
     function importCup(filename) {
