@@ -339,7 +339,16 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: (mouse) => {
-                        if (mouse.modifiers & Qt.ControlModifier) {
+                        if (mouse.modifiers & Qt.ShiftModifier) {
+                            // range from the current row, both ends included
+                            var range = [];
+                            var first = Math.min(listView.currentIndex, index);
+                            var last = Math.max(listView.currentIndex, index);
+                            for (var i = first; i <= last; i++) {
+                                range.push(i);
+                            }
+                            selection.items = range;
+                        } else if (mouse.modifiers & Qt.ControlModifier) {
                             if (selection.contains(index)) {
                                 var newItems = selection.items.filter(i => i !== index);
                                 selection.items = newItems;
