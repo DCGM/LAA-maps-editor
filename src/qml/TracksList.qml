@@ -696,7 +696,7 @@ Rectangle {
                     }
                 });
 
-                var sum = selectionData.count;
+                var sum = sel.length;
 
                 menu_tp_cb.checked = checkedCount[0] > 0;
                 menu_tg_cb.checked = checkedCount[1] > 0;
