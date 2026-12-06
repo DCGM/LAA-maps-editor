@@ -84,7 +84,7 @@ Item {
     }
 
     function pointlistSelectionChanged() {
-        if (selection.count === 1) {
+        if (selection.items.length === 1) { // selection.count is not updated yet here
             selection.forEach( function(rowIndex) {
                 pointSelected(pModel.get(rowIndex).pid);
             });
