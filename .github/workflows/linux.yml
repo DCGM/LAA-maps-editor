@@ -41,10 +41,12 @@ jobs:
       if: matrix.check == 'valgrind'
       env:
         QV4_FORCE_INTERPRETER: 1
+        QT_ENABLE_REGEXP_JIT: 0
       run: >
         ctest --test-dir build --output-on-failure --timeout 1200
         -T memcheck --overwrite MemoryCheckCommand=/usr/bin/valgrind
-        --overwrite "MemoryCheckCommandOptions=--error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite"
+        --overwrite "MemoryCheckCommandOptions=--error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite
+        --suppressions=${{ github.workspace }}/tests/valgrind.supp"
     - name: Coverage report
       if: matrix.check == 'coverage'
       run: |

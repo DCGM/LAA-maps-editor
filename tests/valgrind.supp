@@ -1,0 +1,11 @@
+# glibc keeps the scope array of a dlopen'ed library (Qt plugins), valgrind reports it as lost.
+{
+   glibc-dlopen-resize-scopes
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   ...
+   fun:resize_scopes
+   ...
+   fun:dlopen*
+}
