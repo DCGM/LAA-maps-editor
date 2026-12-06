@@ -69,6 +69,7 @@ Item {
 
         function init() {
             failOnWarning(/Adding an object with a undefined member does not create a role/)
+            failOnWarning(/Binding loop detected/)
         }
 
         // The context menu shows the flags of the clicked row, also right after a click on another row.

@@ -69,6 +69,7 @@ Item {
 
         function init() {
             failOnWarning(/Adding an object with a undefined member does not create a role/)
+            failOnWarning(/Binding loop detected/)
         }
 
         // Turn point on with the context menu: the menu must still let the user turn it off.

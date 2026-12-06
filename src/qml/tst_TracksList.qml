@@ -59,6 +59,7 @@ Item {
 
         function init() {
             failOnWarning(/Adding an object with a undefined member does not create a role/)
+            failOnWarning(/Binding loop detected/)
         }
 
         function test_categoryKeptAfterEdit() {
