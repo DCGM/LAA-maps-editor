@@ -72,7 +72,7 @@ ColumnLayout {
             }
 
             onNewPolygon: (p) => {
-                var newPoly = tracksData.poly;
+                var newPoly = tracksData.poly.slice();
                 var maxCid = 0;
                 for (var i = 0; i < newPoly.length; i++) {
                     var item = newPoly[i];
@@ -101,7 +101,7 @@ ColumnLayout {
             onPolygonToPoints: (cid) => {
                 var polys = tracksData.poly;
 
-                var newArr = tracksData.points;
+                var newArr = tracksData.points.slice();
                 var maxPid = 0;
                 for (var i = 0; i < newArr.length; i++) {
                     var item = newArr[i];
