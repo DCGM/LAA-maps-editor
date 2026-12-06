@@ -2,6 +2,8 @@ name: Linux
 on: [push, pull_request]
 jobs:
   test:
+    # the push run already tests a pull request from a branch of this repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     permissions:
       contents: write  # the coverage job pushes the badge to the badges branch
