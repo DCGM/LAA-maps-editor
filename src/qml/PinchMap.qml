@@ -1,6 +1,7 @@
 import QtQuick
 import "functions.js" as F
 import "geom.js" as G
+import "trackcalc.js" as T
 import cz.mlich
 import "./components"
 
@@ -52,10 +53,8 @@ Rectangle {
     property double pointsSelectedLon;
     property int polySelectedCid
     property int tracksSelectedTid;
-    property int pointSnap: -1;
     signal pointselectedFromMap(int pid);
     signal pointMovedFromMap(variant new_point)
-    signal connComputedData(variant connInfo);
     signal tpiComputedData(variant tpi)
 
     property alias angle: rot.angle
@@ -81,6 +80,8 @@ Rectangle {
 
     property variant wfcoords;
     property variant polygonCache;
+    // the track of the shown category, computed when the document or the category changes, not in onPaint
+    property variant trackGeometry;
     property variant worldfiles;
 
     //    property alias model: geocacheDisplay.model
@@ -109,6 +110,7 @@ Rectangle {
     }
 
     onShowTrackAnywayChanged: {
+        updateTrackGeometry();
         canvas.requestPaint();
     }
 
@@ -174,6 +176,7 @@ Rectangle {
     }
 
     onFilterCupCategoryChanged: {
+        updateTrackGeometry();
         if (!pageActive) {
             needsUpdate = true;
         } else {
@@ -181,6 +184,7 @@ Rectangle {
         }
     }
     onFilterCupDataChanged: {
+        updateTrackGeometry();
         if (!pageActive) {
             needsUpdate = true;
         } else {
@@ -310,6 +314,7 @@ Rectangle {
     }
 
     onTrackModelChanged: {
+        updateTrackGeometry();
         if (trackModel === undefined) {
             return;
         }
@@ -811,28 +816,57 @@ Rectangle {
         endPoint:  getMappointFromCoord(0, 0)
     }
 
-    function getAngleByIdx(idx, trackinfo) {
-        for (var i = 0; i < trackinfo.length; i++) {
-            var item = trackinfo[i];
-            if ((item.idx === idx) && (item.angle !== undefined)) {
-                return item.angle;
+
+
+    function updateTrackGeometry() {
+        var shown = (filterCupData === 2) || showTrackAnyway;
+        if (!shown || (trackModel === undefined) || (trackModel.tracks === undefined)
+                || (trackModel.tracks[filterCupCategory] === undefined)) {
+            trackGeometry = undefined;
+            polygonCache = [];
+            return;
+        }
+        var track = trackModel.tracks[filterCupCategory];
+        var result = T.computeTrack(track, trackModel.points, trackModel.poly);
+        result.shapes = T.trackShapes(track, trackModel.points, result.computed);
+        trackGeometry = result;
+        polygonCache = T.trackPolygons(result, result.shapes);
+    }
+
+    // Moves the point to the nearest place on the shown track: a leg or the centre of an arc.
+    function snapPoint(pid) {
+        if ((trackGeometry === undefined) || (trackModel === undefined)) {
+            return;
+        }
+        var item = F.getPtByPid(pid, trackModel.points);
+        if (item === undefined) {
+            return;
+        }
+        pointsSelectedLat = item.lat;
+        pointsSelectedLon = item.lon;
+        var snapLat = item.lat;
+        var snapLon = item.lon;
+        var nearest = T.nearestTrackPoint(trackGeometry, item.lat, item.lon);
+        if (nearest !== undefined) {
+            snapLat = nearest.lat;
+            snapLon = nearest.lon;
+        }
+
+        for (var i = 0; i < pointsListModel.count; i++) {
+            if (pointsListModel.get(i).pid === pid) {
+                pointsSelectedIndex = i;
+                break;
             }
         }
-    }
 
+        pointsListModel.setProperty(pointsSelectedIndex, "lat", snapLat);
+        pointsListModel.setProperty(pointsSelectedIndex, "lon", snapLon);
 
-
-    function getFlags(current, defaults, flag_index) {
-        var mask = (0x1 << flag_index);
-        return getFlagsMask(current, defaults, mask);
-    }
-
-    function getFlagsMask(current, defaults, mask) {
-        if (current < 0) {
-            return ((defaults & mask) === mask)
-        }
-        return ((current & mask) === mask)
-
+        pointMovedFromMap({
+                              "pid" : pid,
+                              "lat": snapLat,
+                              "lon": snapLon
+                          });
     }
 
 
@@ -925,590 +959,73 @@ Rectangle {
 
             }
 
-            polygonCache = [];
-
             if ((filterCupData === 2) || showTrackAnyway) { // Tab(tracks)
                 var tracks = trackModel.tracks[filterCupCategory];
-                var points = trackModel.points;
                 var poly = trackModel.poly;
-                var conns = tracks.conn;
                 var enabledPoly = tracks.poly;
-                var snapDistance = 100000;
-                var snapLat = 0;
-                var snapLon = 0;
-
-                var trackInfo = [];
-                var polygonCachePoints = [];
 
                 // draw connection for selected category
-                if ((conns !== undefined) && (conns.length > 0)) {
-
+                if (trackGeometry !== undefined) {
 
                     // draw track polygon
-                    var c = conns[0];
-
                     ctx.strokeStyle= "#cc00cc"
                     ctx.lineWidth = 2;
 
                     ctx.beginPath()
 
-
-                    if (pointSnap >= 0) {
-                        var item = F.getPtByPid(pointSnap, points);
-                        if (item !== undefined) {
-                            pointsSelectedLat = snapLat = item.lat;
-                            pointsSelectedLon = snapLon = item.lon;
-                        }
-                    }
-
-                    var item = F.getPtByPid(c.pid, points);
+                    var item = trackGeometry.start;
                     if (item !== undefined) {
                         screenPoint = getMappointFromCoord(item.lat, item.lon)
                         ctx.moveTo(screenPoint[0], screenPoint[1])
-                        polygonCachePoints.push({"lat": item.lat, "lon": item.lon})
                     }
 
-                    var prevItem = item;
-
-                    if ((conns.length >= 2) && (prevItem !== undefined)
-                            && (F.getPtByPid(conns[1].pid, points) !== undefined)) {
-                        var c = conns[1];
-                        var item = F.getPtByPid(c.pid, points);
-
-                        var angle = -1;
-                        switch (c.type) {
-                        case "none":
-                        case "line":
-                            angle = ((G.getBearingTo(prevItem.lat, prevItem.lon, item.lat, item.lon)+90)%360);
-
-                            break;
-                        case "polyline":
-                            var selPoly = F.getPolyByCid(c.ptr, poly);
-                            if (selPoly === undefined) {
-                                angle = ((G.getBearingTo(prevItem.lat, prevItem.lon, item.lat, item.lon)+90)%360);
-                            } else {
-                                var selPolyPoint = selPoly.points[0]
-                                angle = ((G.getBearingTo(prevItem.lat, prevItem.lon, selPolyPoint.lat, selPolyPoint.lon)+90)%360);
-                            }
-                            break;
-                        case "arc1":
-                        case "arc2":
-
-                            var cw = (c.type === "arc1")
-                            var center = F.getPtByPid(c.ptr, points);
-                            if (center !== undefined) {
-
-                                var tmp = G.insertMidArc(center.lat, center.lon, item.lat, item.lon, prevItem.lat, prevItem.lon, cw);
-
-                                if (tmp.length > 2) {
-                                    var tmpFirst = tmp[0];
-                                    var tmpLast = tmp[tmp.length-1];
-                                    var firstDistance = G.getDistanceTo(tmpFirst[0], tmpFirst[1], item.lat, item.lon);
-                                    var lastDistance = G.getDistanceTo(tmpLast[0], tmpLast[1], item.lat, item.lon);
-
-                                    if (firstDistance > lastDistance) {
-                                        angle = ((G.getBearingTo(prevItem.lat, prevItem.lon, tmpFirst[0], tmpFirst[1])+90)%360);
-                                    } else {
-                                        angle = ((G.getBearingTo(prevItem.lat, prevItem.lon, tmpLast[0], tmpLast[1])+90)%360);
-
-                                    }
-                                }
-
-                            }
-                            break;
-                        }
-
-                        trackInfo.push({
-                                           "idx": 0,
-                                           "distance": 0
-                                       });
-
-                        trackInfo.push({
-                                           "idx": 0,
-                                           "angle": angle
-                                       });
-
-                    }
-
-
-                    for (var i = 1; i < conns.length; i++) {
-                        var c = conns[i];
-                        var item = F.getPtByPid(c.pid, points);
-                        if (item === undefined) {
-                            continue;
-                        }
-                        if (prevItem === undefined) {
+                    var legs = trackGeometry.legs;
+                    for (var i = 0; i < legs.length; i++) {
+                        var leg = legs[i];
+                        for (var k = 0; k < leg.path.length; k++) {
+                            item = leg.path[k];
                             screenPoint = getMappointFromCoord(item.lat, item.lon)
-                            ctx.moveTo(screenPoint[0], screenPoint[1])
-                            prevItem = item;
-                            continue;
-                        }
-
-                        screenPoint = getMappointFromCoord(item.lat, item.lon)
-                        var distance = G.getDistanceTo(item.lat, item.lon, prevItem.lat, prevItem.lon);
-                        var angle = ((G.getBearingTo(prevItem.lat, prevItem.lon, item.lat, item.lon)+90)%360);
-
-                        polygonCachePoints.push({"lat": prevItem.lat, "lon": prevItem.lon})
-
-
-                        switch (c.type) {
-                        case "none":
-                            ctx.moveTo(screenPoint[0], screenPoint[1])
-                            //                            polygonCachePoints.push({"lat": item.lat, "lon": item.lon})
-                            break;
-                        case "line":
                             ctx.lineTo(screenPoint[0], screenPoint[1])
-
-                            if (pointSnap >= 0) {
-                                var projPoint = G.projectionPointToLineLatLon(prevItem.lat, prevItem.lon, item.lat, item.lon, pointsSelectedLat, pointsSelectedLon)
-                                var tmpDistance = G.getDistanceTo(pointsSelectedLat, pointsSelectedLon, projPoint[0], projPoint[1])
-                                if (tmpDistance < snapDistance) {
-                                    snapDistance = tmpDistance;
-                                    snapLat = projPoint[0];
-                                    snapLon = projPoint[1];
-                                }
-                            }
-
-                            polygonCachePoints.push({"lat": item.lat, "lon": item.lon})
-
-                            break;
-                        case "polyline":
-                            distance = 0;
-
-                            var selPoly = F.getPolyByCid(c.ptr, poly);
-                            if (selPoly === undefined) {
-                                ctx.moveTo(screenPoint[0], screenPoint[1])
-                            } else {
-                                var selPolyPoints = selPoly.points
-                                var prevPolyItem = {
-                                    "lat": prevItem.lat,
-                                    "lon": prevItem.lon
-                                }
-
-
-                                for (var k = 0; k < selPolyPoints.length; k++) {
-                                    var selPolyItem = selPolyPoints[k];
-                                    var screenPoint2 = getMappointFromCoord(selPolyItem.lat, selPolyItem.lon)
-                                    ctx.lineTo(screenPoint2[0], screenPoint2[1])
-                                    polygonCachePoints.push({"lat": selPolyItem.lat, "lon": selPolyItem.lon})
-                                    distance = distance + G.getDistanceTo(selPolyItem.lat, selPolyItem.lon, prevPolyItem.lat, prevPolyItem.lon);
-
-
-                                    if (pointSnap >= 0) {
-                                        var projPoint = G.projectionPointToLineLatLon(prevPolyItem.lat, prevPolyItem.lon, selPolyItem.lat, selPolyItem.lon, pointsSelectedLat, pointsSelectedLon)
-                                        var tmpDistance = G.getDistanceTo(pointsSelectedLat, pointsSelectedLon, projPoint[0], projPoint[1])
-                                        if (tmpDistance < snapDistance) {
-                                            snapDistance = tmpDistance;
-                                            snapLat = projPoint[0];
-                                            snapLon = projPoint[1];
-                                        }
-                                    }
-
-
-                                    prevPolyItem = selPolyItem;
-                                }
-                                distance = distance + G.getDistanceTo(prevPolyItem.lat, prevPolyItem.lon, item.lat, item.lon)
-                                angle = ((G.getBearingTo(prevPolyItem.lat, prevPolyItem.lon, item.lat, item.lon)+90)%360);
-
-                                ctx.lineTo(screenPoint[0], screenPoint[1])
-                                polygonCachePoints.push({"lat": item.lat, "lon": item.lon})
-
-                            }
-
-                            break;
-                        case "arc1":
-                        case "arc2":
-
-                            distance = 0;
-                            var prevArcItem = [prevItem.lat,prevItem.lon];
-
-
-                            var tmpArray = []
-
-                            var cw = (c.type === "arc1")
-                            var center = F.getPtByPid(c.ptr, points);
-                            if (center === undefined) {
-                                ctx.moveTo(screenPoint[0], screenPoint[1])
-                            } else {
-
-                                var tmp = G.insertMidArc(center.lat, center.lon, item.lat, item.lon, prevItem.lat, prevItem.lon, cw);
-                                if (tmp.length > 2) {
-                                    var tmpFirst = tmp[0];
-                                    var tmpLast = tmp[tmp.length-1];
-                                    var firstDistance = G.getDistanceTo(tmpFirst[0], tmpFirst[1], item.lat, item.lon);
-                                    var lastDistance = G.getDistanceTo(tmpLast[0], tmpLast[1], item.lat, item.lon);
-
-                                    if (firstDistance > lastDistance) {
-                                        for (var k = 0; k < tmp.length; k++) {
-                                            var arcItem = tmp[k]
-                                            var screenPoint2 = getMappointFromCoord(arcItem[0], arcItem[1]);
-                                            distance = distance + G.getDistanceTo(arcItem[0], arcItem[1], prevArcItem[0], prevArcItem[1]);
-
-                                            ctx.lineTo(screenPoint2[0], screenPoint2[1])
-                                            polygonCachePoints.push({"lat": arcItem[0], "lon": arcItem[1]})
-
-
-                                            if (pointSnap >= 0) {
-                                                var projPoint = G.projectionPointToLineLatLon(prevArcItem[0], prevArcItem[1], arcItem[0], arcItem[1], pointsSelectedLat, pointsSelectedLon)
-                                                var tmpDistance = G.getDistanceTo(pointsSelectedLat, pointsSelectedLon, projPoint[0], projPoint[1])
-                                                if (tmpDistance < snapDistance) {
-                                                    snapDistance = tmpDistance;
-                                                    snapLat = projPoint[0];
-                                                    snapLon = projPoint[1];
-                                                }
-                                            }
-
-                                            prevArcItem = arcItem
-                                        }
-                                    } else {
-                                        for (var k = tmp.length-1; k >=0; k--) {
-                                            var arcItem = tmp[k]
-                                            var screenPoint2 = getMappointFromCoord(arcItem[0], arcItem[1]);
-                                            distance = distance + G.getDistanceTo(arcItem[0], arcItem[1], prevArcItem[0], prevArcItem[1]);
-                                            ctx.lineTo(screenPoint2[0], screenPoint2[1])
-                                            polygonCachePoints.push({"lat": arcItem[0], "lon": arcItem[1]})
-
-                                            if (pointSnap >= 0) {
-                                                var projPoint = G.projectionPointToLineLatLon(prevArcItem[0], prevArcItem[1], arcItem[0], arcItem[1], pointsSelectedLat, pointsSelectedLon)
-                                                var tmpDistance = G.getDistanceTo(pointsSelectedLat, pointsSelectedLon, projPoint[0], projPoint[1])
-                                                if (tmpDistance < snapDistance) {
-                                                    snapDistance = tmpDistance;
-                                                    snapLat = projPoint[0];
-                                                    snapLon = projPoint[1];
-                                                }
-                                            }
-
-                                            prevArcItem = arcItem
-                                        }
-                                    }
-
-                                    angle = ((G.getBearingTo(prevArcItem[0], prevArcItem[1], item.lat, item.lon)+90)%360);
-                                    distance = distance + G.getDistanceTo(item.lat, item.lon, prevArcItem[0], prevArcItem[1]);
-
-                                    ctx.lineTo(screenPoint[0], screenPoint[1])
-                                    polygonCachePoints.push({"lat": item.lat, "lon": item.lon})
-
-
-
-                                    // draw center of arc (500 meters to each side)
-                                    var tmp = G.getCoordByDistanceBearing(G.global_center_lat, G.global_center_lon,45, 500)
-                                    var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
-                                    ctx.moveTo (screenPoint2[0], screenPoint2[1]);
-                                    var tmp = G.getCoordByDistanceBearing(G.global_center_lat, G.global_center_lon,225, 500)
-                                    var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
-                                    ctx.lineTo (screenPoint2[0], screenPoint2[1]);
-                                    var tmp = G.getCoordByDistanceBearing(G.global_center_lat, G.global_center_lon,135, 500)
-                                    var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
-                                    ctx.moveTo (screenPoint2[0], screenPoint2[1]);
-                                    var tmp = G.getCoordByDistanceBearing(G.global_center_lat, G.global_center_lon,315, 500)
-                                    var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
-                                    ctx.lineTo (screenPoint2[0], screenPoint2[1]);
-
-
-
-                                    if (pointSnap >= 0) {
-                                        var tmpDistance = G.getDistanceTo(pointsSelectedLat, pointsSelectedLon, G.global_center_lat, G.global_center_lon)
-                                        if (tmpDistance < snapDistance) {
-                                            snapDistance = tmpDistance;
-                                            snapLat = G.global_center_lat;
-                                            snapLon = G.global_center_lon;
-                                        }
-                                    }
-
-
-                                }
-                                ctx.moveTo(screenPoint[0], screenPoint[1])
-
-                            }
-
-                            break;
-                        case "arc3":
-                        case "arc4":
-                            console.log("Not implemented")
-                            ctx.moveTo(screenPoint[0], screenPoint[1])
-                            break;
                         }
 
-                        trackInfo.push({
-                                           "idx": i,
-                                           "distance": distance
-                                       });
+                        if (leg.center !== undefined) {
+                            // draw center of arc (500 meters to each side)
+                            var tmp = G.getCoordByDistanceBearing(leg.center.lat, leg.center.lon, 45, 500)
+                            var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
+                            ctx.moveTo (screenPoint2[0], screenPoint2[1]);
+                            var tmp = G.getCoordByDistanceBearing(leg.center.lat, leg.center.lon, 225, 500)
+                            var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
+                            ctx.lineTo (screenPoint2[0], screenPoint2[1]);
+                            var tmp = G.getCoordByDistanceBearing(leg.center.lat, leg.center.lon, 135, 500)
+                            var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
+                            ctx.moveTo (screenPoint2[0], screenPoint2[1]);
+                            var tmp = G.getCoordByDistanceBearing(leg.center.lat, leg.center.lon, 315, 500)
+                            var screenPoint2 = getMappointFromCoord(tmp.lat, tmp.lon)
+                            ctx.lineTo (screenPoint2[0], screenPoint2[1]);
+                        }
 
-                        trackInfo.push({
-                                           "idx": i,
-                                           "angle": angle
-                                       });
-
-                        //                        console.log("distance " + i +": " + distance);
-
-
-                        var tmp = [];
-                        tmp = polygonCache
-                        tmp.push({
-                                     "cid": 1,
-                                     "name": "track: " + item.name + "-" + prevItem.name,
-                                     "color": "cc00cc",
-                                     "points": polygonCachePoints
-                                 });
-                        polygonCache = tmp
-                        prevItem = item;
-
-                        polygonCachePoints =[];
-
+                        if ((leg.path.length === 0) || (leg.center !== undefined)) {
+                            screenPoint = getMappointFromCoord(leg.end.lat, leg.end.lon)
+                            ctx.moveTo(screenPoint[0], screenPoint[1])
+                        }
                     }
 
                     ctx.stroke();
 
-                    if (pointSnap >= 0) {
-
-
-                        for (var i = 0; i < pointsListModel.count; i++) {
-                            var item = pointsListModel.get(i);
-                            if (item.pid === pointSnap) {
-                                pointsSelectedIndex = i;
-                                break;
-                            }
-                        }
-
-                        pointsListModel.setProperty(pointsSelectedIndex, "lat", snapLat);
-                        pointsListModel.setProperty(pointsSelectedIndex, "lon", snapLon);
-
-                        pointMovedFromMap({
-                                              "pid" : pointSnap,
-                                              "lat": snapLat,
-                                              "lon": snapLon
-                                          });
-                        pointSnap = -1;
-
-                    }
-
-
-
                     /////////////// turn points and time gates
-                    ctx.beginPath()
-                    var c = conns[0];
-                    var item = F.getPtByPid(c.pid, points);
-                    var prevItem = item;
-
-                    var tp_enabled = getFlags(c.flags, tracks.default_flags, 0)
-                    var radius = (c.radius < 0) ? tracks.default_radius : c.radius;
-
-                    if (tp_enabled && (item !== undefined)) {
-                        // kruznice
-                        ctx.strokeStyle= ((filterCupData === 2) && (tracksSelectedTid === c.tid)) ? "#cc0000" : "#0000cc"
+                    var shapes = trackGeometry.shapes;
+                    for (var i = 0; i < shapes.length; i++) {
+                        var shape = shapes[i];
+                        var selected = (filterCupData === 2) && (tracksSelectedTid === shape.tid);
+                        ctx.strokeStyle= selected ? "#cc0000" : "#0000cc"
                         ctx.beginPath();
-
-                        var tmp = polygonCache;
-                        var tmp_points = G.insertMidArcByAngle(item.lat, item.lon, 0, Math.PI*2, true, G.distToAngle(radius));
-                        var points_ll = [];
-                        var arcPoint = tmp_points[0]
-                        var screenPoint3 = getMappointFromCoord(arcPoint[0],arcPoint[1])
-                        ctx.lineTo(screenPoint3[0], screenPoint3[1])
-                        points_ll.push({"lat": arcPoint[0], "lon": arcPoint[1]})
-                        for (var k = 1; k < tmp_points.length; k++) {
-                            var arcPoint = tmp_points[k];
-                            points_ll.push({"lat": arcPoint[0], "lon": arcPoint[1]})
-                            var screenPoint3 = getMappointFromCoord(arcPoint[0],arcPoint[1])
-                            ctx.lineTo(screenPoint3[0], screenPoint3[1])
+                        for (var k = 0; k < shape.points.length; k++) {
+                            item = shape.points[k];
+                            screenPoint = getMappointFromCoord(item.lat, item.lon)
+                            ctx.lineTo(screenPoint[0], screenPoint[1])
                         }
-                        var arcPoint = tmp_points[0]
-                        points_ll.push({"lat": arcPoint[0], "lon": arcPoint[1]})
-                        var screenPoint3 = getMappointFromCoord(arcPoint[0],arcPoint[1])
-                        ctx.lineTo(screenPoint3[0], screenPoint3[1])
-
                         ctx.stroke();
-
-                        tmp.push({
-                                     "cid": 1,
-                                     "name": "circle: " + item.name,
-                                     "color": "0000FF",
-                                     "points": points_ll
-                                 });
-                        polygonCache = tmp;
-
                     }
-
-                    if (conns.length >= 2) {
-                        var c2 = conns[1];
-                        item = F.getPtByPid(c2.pid, points);
-
-                        var show_gate = (c.flags > 1)
-                        if (c.flags < 0) {
-                            show_gate = (tracks.default_flags > 1)
-                        }
-
-                        if (show_gate && (prevItem !== undefined) && (item !== undefined)) {
-                            //                        var tg_enabled = getFlags(c.flags, tracks.default_flags, 1);
-                            //                        var sg_enabled = getFlags(c.flags, tracks.default_flags, 2);
-                            //                        if (tg_enabled || sg_enabled) {
-
-                            var angle = c.angle;
-
-                            if (angle < 0) {
-                                angle = c.computed_angle
-                                var tmpAngle = getAngleByIdx(0, trackInfo);
-                                if (tmpAngle !== undefined) {
-                                    angle = tmpAngle
-                                }
-                            }
-
-                            var gateA = G.getCoordByDistanceBearing(prevItem.lat, prevItem.lon, (angle)%360, radius)
-                            var gateB = G.getCoordByDistanceBearing(prevItem.lat, prevItem.lon, (180+angle)%360, radius)
-                            var gateC = G.getCoordByDistanceBearing(prevItem.lat, prevItem.lon, (270+angle)%360, 0.2*radius)
-                            var screenPointGA = getMappointFromCoord(gateA.lat, gateA.lon)
-                            var screenPointGB = getMappointFromCoord(gateB.lat, gateB.lon)
-                            var screenPointGC = getMappointFromCoord(gateC.lat, gateC.lon)
-
-                            var tmp = polygonCache;
-                            tmp.push({
-                                         "cid": 1,
-                                         "name": "gate: " + item.name,
-                                         "color": "0000ff",
-                                         "points": [
-                                             {"lat": gateA.lat, "lon": gateA.lon},
-                                             {"lat": gateB.lat, "lon": gateB.lon},
-                                             {"lat": gateC.lat, "lon": gateC.lon},
-                                             {"lat": gateA.lat, "lon": gateA.lon}
-                                         ]
-                                     });
-                            polygonCache = tmp;
-
-                            ctx.strokeStyle= ((filterCupData === 2) && (tracksSelectedTid === c.tid)) ? "#cc0000" : "#0000cc"
-
-                            ctx.beginPath();
-                            ctx.moveTo(screenPointGA[0], screenPointGA[1])
-                            ctx.lineTo(screenPointGB[0], screenPointGB[1])
-                            ctx.lineTo(screenPointGC[0], screenPointGC[1])
-                            ctx.lineTo(screenPointGA[0], screenPointGA[1])
-                            ctx.stroke();
-
-
-
-
-
-
-                        }
-
-
-
-                        for (var i = 1; i < conns.length; i++) {
-                            var c = conns[i];
-                            var item = F.getPtByPid(c.pid, points);
-                            if (item === undefined) {
-                                continue;
-                            }
-
-                            var tp_enabled = getFlags(c.flags, tracks.default_flags, 0)
-                            //                            var tg_enabled = getFlags(c.flags, tracks.default_flags, 1)
-                            //                            var sg_enabled = getFlags(c.flags, tracks.default_flags, 2)
-                            var radius = (c.radius < 0) ? tracks.default_radius : c.radius;
-                            var prev = conns[i-1];
-                            var prevItem = F.getPtByPid(prev.pid, points)
-
-
-                            if (tp_enabled) {
-                                // kruznice
-
-                                ctx.strokeStyle= (tracksSelectedTid === c.tid) ? "#cc0000" : "#0000cc"
-                                ctx.beginPath();
-
-                                var tmp = polygonCache;
-                                var tmp_points = G.insertMidArcByAngle(item.lat, item.lon, 0, Math.PI*2, true, G.distToAngle(radius));
-                                var points_ll = [];
-                                var arcPoint = tmp_points[0]
-                                points_ll.push({"lat": arcPoint[0], "lon": arcPoint[1]})
-                                var screenPoint3 = getMappointFromCoord(arcPoint[0],arcPoint[1])
-                                ctx.lineTo(screenPoint3[0], screenPoint3[1])
-                                for (var k = 1; k < tmp_points.length; k++) {
-                                    var arcPoint = tmp_points[k];
-                                    points_ll.push({"lat": arcPoint[0], "lon": arcPoint[1]})
-                                    var screenPoint3 = getMappointFromCoord(arcPoint[0],arcPoint[1])
-                                    ctx.lineTo(screenPoint3[0], screenPoint3[1])
-                                }
-                                var arcPoint = tmp_points[0]
-                                points_ll.push({"lat": arcPoint[0], "lon": arcPoint[1]})
-                                var screenPoint3 = getMappointFromCoord(arcPoint[0],arcPoint[1])
-                                ctx.lineTo(screenPoint3[0], screenPoint3[1])
-
-                                ctx.stroke();
-
-                                tmp.push({
-                                             "cid": 1,
-                                             "name": "circle: " + item.name,
-                                             "color": "0000FF",
-                                             "points": points_ll
-                                         });
-                                polygonCache = tmp;
-
-
-                            }
-
-                            var show_gate = (c.flags > 1)
-                            if (c.flags < 0) {
-                                show_gate = (tracks.default_flags > 1)
-                            }
-
-                            if (show_gate) {
-                                //                            var tg_enabled = getFlags(c.flags, tracks.default_flags, 1);
-                                //                            var sg_enabled = getFlags(c.flags, tracks.default_flags, 2);
-                                //                            if (tg_enabled || sg_enabled) {
-                                var angle = c.angle;
-
-                                if (angle < 0) {
-                                    angle = c.computed_angle
-                                    var tmpAngle = getAngleByIdx(i, trackInfo);
-                                    if (tmpAngle !== undefined) {
-                                        angle = tmpAngle
-                                    }
-                                }
-
-                                var gateA = G.getCoordByDistanceBearing(item.lat, item.lon, (angle)%360, radius)
-                                var gateB = G.getCoordByDistanceBearing(item.lat, item.lon, (180+angle)%360, radius)
-                                var gateC = G.getCoordByDistanceBearing(item.lat, item.lon, (270+angle)%360, 100)
-                                var screenPointGA = getMappointFromCoord(gateA.lat, gateA.lon)
-                                var screenPointGB = getMappointFromCoord(gateB.lat, gateB.lon)
-                                var screenPointGC = getMappointFromCoord(gateC.lat, gateC.lon)
-
-                                ctx.strokeStyle= (tracksSelectedTid === c.tid) ? "#cc0000" : "#0000cc"
-
-                                ctx.beginPath();
-                                ctx.moveTo(screenPointGA[0], screenPointGA[1])
-                                ctx.lineTo(screenPointGB[0], screenPointGB[1])
-                                ctx.lineTo(screenPointGC[0], screenPointGC[1])
-                                ctx.lineTo(screenPointGA[0], screenPointGA[1])
-                                ctx.stroke();
-
-                                var tmp = polygonCache;
-                                tmp.push({
-                                             "cid": 1,
-                                             "name": "gate: " + item.name,
-                                             "color": "0000FF",
-                                             "points": [
-                                                 {"lat": gateA.lat, "lon": gateA.lon},
-                                                 {"lat": gateB.lat, "lon": gateB.lon},
-                                                 {"lat": gateC.lat, "lon": gateC.lon},
-                                                 {"lat": gateA.lat, "lon": gateA.lon}
-                                             ]
-                                         });
-                                polygonCache = tmp;
-
-
-
-
-
-                            }
-                            prevItem = item;
-
-
-                        }
-                    }
-
-                    connComputedData(trackInfo)
-
-                    ctx.stroke()
-
-
-
                 }
 
 

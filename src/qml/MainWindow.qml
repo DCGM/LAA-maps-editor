@@ -6,6 +6,7 @@ import "parseCup.js" as Cup
 import "parser_fn.js" as Parser
 import "functions.js" as F
 import "geom.js" as G
+import "trackcalc.js" as T
 import "./components"
 
 ApplicationWindow {
@@ -16,6 +17,17 @@ ApplicationWindow {
     width: 800
     height: 600
     property variant tracks
+
+    // computed_angle and computed_distance are derived from the track, store them when the track changes
+    onTracksChanged: {
+        if ((tracks === undefined) || (tracks.tracks === undefined)) {
+            return;
+        }
+        var values = T.computeAll(tracks);
+        if (T.applyComputed(tracks, values)) {
+            cupTextDataTabs.computedData = values;
+        }
+    }
 
     property string opened_track_filename: "";
     property bool document_changed: false;
@@ -574,9 +586,6 @@ ApplicationWindow {
                     document_changed = true;
                     cupTextDataTabs.newPointPosition = new_point;
                 }
-                onConnComputedData: (connInfo) => {
-                    cupTextDataTabs.computedData = connInfo;
-                }
             }
 
 
@@ -640,8 +649,7 @@ ApplicationWindow {
             }
 
             onPointSnap: (pid) => {
-                map.pointSnap = pid;
-                map.requestUpdate();
+                map.snapPoint(pid);
             }
 
         }

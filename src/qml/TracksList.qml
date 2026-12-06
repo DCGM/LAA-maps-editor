@@ -38,65 +38,30 @@ Rectangle {
     }
 
 
+    // cupData already holds the new computed values: rebuild the table only if it shows other ones
     function updateComputedValues() {
         if (computedData === undefined) {
             return;
         }
-        // the dialog properties and the table must match cupData before they are written back
+        // a hidden table is rebuilt from cupData when it is shown
         if (cupDataChangedWhileHidden) {
-            cupDataToTables();
+            return;
         }
 
         var catIndex = categoryChooser.currentIndex
-        var allTracks = cupData.tracks
-        var track = allTracks[catIndex];
+        var track = cupData.tracks[catIndex];
         if (track === undefined) {
             return;
         }
-        var new_conn = track.conn;
-        var changed = false;
-
-        for (var i = 0; i< computedData.length; i++) {
-            var item = computedData[i];
-            if ((item.angle !== undefined)
-                    && (new_conn[item.idx] !== undefined)
-                    && (item.angle !== new_conn[item.idx].computed_angle)) {
-                new_conn[item.idx].computed_angle = item.angle;
-                changed = true;
-            }
-            if ((item.distance !== undefined)
-                    && (new_conn[item.idx] !== undefined)
-                    && (item.distance !== new_conn[item.idx].computed_distance)) {
-                new_conn[item.idx].computed_distance = item.distance;
-                changed = true;
+        var conns = track.conn;
+        for (var i = 0; (i < tracksModel.count) && (i < conns.length); i++) {
+            var item = tracksModel.get(i);
+            if ((item.computed_angle !== conns[i].computed_angle)
+                    || (item.computed_distance !== conns[i].computed_distance)) {
+                trackToTable(catIndex)
+                return;
             }
         }
-
-        if (!changed) { // update only if changed
-            return;
-        }
-
-
-        var new_tracks_arr = [];
-        for (var i = 0; i < allTracks.length; i++) {
-            var t = allTracks[i];
-            if (catIndex === i) {
-                var new_arr = getPropertiesFromTrackToDialog()
-                new_arr.conn = new_conn;
-                new_arr.poly = t.poly
-                new_tracks_arr.push(new_arr)
-            } else {
-                // FIXME
-                // bug: pokud se pohne bodem, tak se neprepocitaji uhly a vzdalenosti pro vsechny kategorie
-                // workaround: pred ulozenim je potreba proklikat si vsechny kategorie
-                new_tracks_arr.push(t);
-            }
-
-        }
-
-        newTracks(new_tracks_arr)
-        trackToTable(catIndex)
-
     }
 
     signal newTracks(variant t);

@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "functions.js" as F
 
 Item {
     width: 800
@@ -24,6 +25,12 @@ Item {
         id: categorySpy
         target: tracksList
         signalName: "categoryChanged"
+    }
+
+    SignalSpy {
+        id: newTracksSpy
+        target: tracksList
+        signalName: "newTracks"
     }
 
     function makePoints() {
@@ -67,14 +74,34 @@ Item {
             tracksList.visible = false;
         }
 
-        function test_tracksListUpdatesBeforeComputedData() {
-            tracksList.cupData = makeCupData();
-            categorySpy.clear();
-            tracksList.cupData = makeCupData();
-            compare(categorySpy.count, 0, "a hidden tab must not rebuild");
-            // the computed values are written back, so the table must be up to date first
+        function test_computedDataIsNotWrittenBack() {
+            var cupData = makeCupData();
+            var conn = {"tid": 1, "pid": 1, "type": "line", "flags": -1, "distance": -1, "addTime": 0, "angle": -1,
+                "radius": -1, "alt_min": -1, "alt_max": -1, "ptr": -1, "computed_angle": -1, "computed_distance": -1};
+            cupData.tracks[0].conn = [conn, F.mergeKeys(conn, {"tid": 2, "pid": 2})];
+            tracksList.visible = true;
+            tracksList.cupData = cupData;
+            newTracksSpy.clear();
+
+            // MainWindow stores the computed values in the document, the table only shows them
+            cupData.tracks[0].conn[1].computed_distance = 1234;
             tracksList.computedData = [];
-            verify(categorySpy.count > 0);
+            compare(newTracksSpy.count, 0, "computed values are not an edit");
+            tryVerify(function() { return findText(tracksList, "1234") !== null; }, 1000, "the table shows it");
+            tracksList.visible = false;
+        }
+
+        function findText(item, text) {
+            if (item.text === text) {
+                return item;
+            }
+            for (var i = 0; i < item.children.length; i++) {
+                var found = findText(item.children[i], text);
+                if (found !== null) {
+                    return found;
+                }
+            }
+            return null;
         }
     }
 }
