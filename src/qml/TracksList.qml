@@ -613,7 +613,16 @@ Rectangle {
                                         }
                                         tracksContextMenu.popup();
                                     } else {
-                                        if (mouse.modifiers & Qt.ControlModifier) {
+                                        if (mouse.modifiers & Qt.ShiftModifier) {
+                                            // range from the current row, both ends included
+                                            var range = [];
+                                            var first = Math.min(listView.currentIndex, index);
+                                            var last = Math.max(listView.currentIndex, index);
+                                            for (var i = first; i <= last; i++) {
+                                                range.push(i);
+                                            }
+                                            selectionData.items = range;
+                                        } else if (mouse.modifiers & Qt.ControlModifier) {
                                             if (selectionData.contains(index)) {
                                                 var newItems = selectionData.items.filter(i => i !== index);
                                                 selectionData.items = newItems;
@@ -1164,7 +1173,16 @@ Rectangle {
                                     }
                                     polyContextMenu.popup();
                                 } else {
-                                    if (mouse.modifiers & Qt.ControlModifier) {
+                                    if (mouse.modifiers & Qt.ShiftModifier) {
+                                        // range from the current row, both ends included
+                                        var range = [];
+                                        var first = Math.min(listViewPoly.currentIndex, index);
+                                        var last = Math.max(listViewPoly.currentIndex, index);
+                                        for (var i = first; i <= last; i++) {
+                                            range.push(i);
+                                        }
+                                        selectionPolyData.items = range;
+                                    } else if (mouse.modifiers & Qt.ControlModifier) {
                                         if (selectionPolyData.contains(index)) {
                                             var newItems = selectionPolyData.items.filter(i => i !== index);
                                             selectionPolyData.items = newItems;
