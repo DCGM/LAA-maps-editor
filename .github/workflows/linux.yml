@@ -4,7 +4,7 @@ jobs:
   test:
     # the push run already tests a pull request from a branch of this repository
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write  # the coverage job pushes the badge to the badges branch
     strategy:
@@ -18,15 +18,14 @@ jobs:
     - uses: actions/checkout@v5
       with:
         fetch-depth: 0
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '6.8.3'
-        host: 'linux'
-        target: 'desktop'
-        arch: 'linux_gcc_64'
-    - name: Install tools
-      run: sudo apt-get update && sudo apt-get install -y valgrind gcovr
+    - name: Install Qt and tools
+      run: >
+        sudo apt-get update && sudo apt-get install -y --no-install-recommends
+        cmake g++ make qt6-base-dev qt6-declarative-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+        qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts
+        qml6-module-qtquick-dialogs qml6-module-qt-labs-folderlistmodel qml6-module-qtquick-localstorage
+        qml6-module-qtquick-window qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qttest
+        libqt6sql6-sqlite valgrind gcovr
     - name: Configure
       run: |
         case "${{ matrix.check }}" in
