@@ -760,6 +760,7 @@ Rectangle {
                     id: trackListPointsTableAddBeforeMenuItem
 
                     visible: (tracksPointTable.selection.count > 0) && (tracksModel.count > 0)
+                    height: visible ? implicitHeight : 0
                     //% "Add point before selected"
                     text: qsTrId("tracks-list-points-table-add-before")
                     onTriggered: {
@@ -781,6 +782,7 @@ Rectangle {
                     //% "Add point after selected"
                     text: qsTrId("tracks-list-points-table-add-after")
                     visible: trackListPointsTableAddBeforeMenuItem.visible
+                    height: visible ? implicitHeight : 0
                     onTriggered: {
                         var lastIndex = 0;
                         tracksPointTable.selection.forEach( function(rowIndex) {
@@ -795,6 +797,7 @@ Rectangle {
                     text: qsTrId("tracks-list-points-table-add")
                     enabled: (pointsModel.count > 0)
                     visible: !trackListPointsTableAddBeforeMenuItem.visible
+                    height: visible ? implicitHeight : 0
 
                     onTriggered: {
                         tracksContextMenu.addPoint(-1)
@@ -827,6 +830,7 @@ Rectangle {
                     text: qsTrId("tracks-list-points-table-add-all")
                     enabled: (pointsModel.count > 0)
                     visible: (tracksModel.count == 0)
+                    height: visible ? implicitHeight : 0
 
                     onTriggered: {
                         var maxId = 0;
@@ -937,11 +941,13 @@ Rectangle {
 
                 MenuSeparator {
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                 }
                 MenuItem {
                     id: menu_flags_reset
 
                     visible: ((tracksPointTable.currentRow !== -1) && (tracksModel.count > 0) )
+                    height: visible ? implicitHeight : 0
                     //% "Reset flags"
                     text: qsTrId("point-detail-reset-flags");
                     onTriggered: {
@@ -956,6 +962,7 @@ Rectangle {
                 MenuItem {
                     id: menu_tp_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-turn-point-checkbox");
                     onTriggered: tracksPointTable.switchFlag(0);
@@ -963,6 +970,7 @@ Rectangle {
                 MenuItem {
                     id: menu_tg_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-time-gate-checkbox");
                     onTriggered: tracksPointTable.switchFlag(1);
@@ -970,6 +978,7 @@ Rectangle {
                 MenuItem {
                     id: menu_sg_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-space-gate-checkbox");
                     onTriggered: tracksPointTable.switchFlag(2);
@@ -978,6 +987,7 @@ Rectangle {
                 MenuItem {
                     id: menu_alt_min_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-altitude-min-checkbox");
                     onTriggered: tracksPointTable.switchFlag(3);
@@ -986,6 +996,7 @@ Rectangle {
                 MenuItem {
                     id: menu_alt_max_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-altitude-max-checkbox");
                     onTriggered: tracksPointTable.switchFlag(4);
@@ -994,6 +1005,7 @@ Rectangle {
                 MenuItem {
                     id: menu_section_speed_start_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-section_speed_start-checkbox");
                     onTriggered: tracksPointTable.switchFlag(7);
@@ -1002,6 +1014,7 @@ Rectangle {
                 MenuItem {
                     id: menu_section_speed_end_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true
                     text: qsTrId("point-detail-section_speed_end-checkbox");
                     onTriggered: tracksPointTable.switchFlag(8);
@@ -1010,6 +1023,7 @@ Rectangle {
                 MenuItem {
                     id: menu_section_alt_start_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-section_alt_start-checkbox");
                     onTriggered: tracksPointTable.switchFlag(9);
@@ -1018,6 +1032,7 @@ Rectangle {
                 MenuItem {
                     id: menu_section_alt_end_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-section_alt_end-checkbox");
                     onTriggered: tracksPointTable.switchFlag(10);
@@ -1025,6 +1040,7 @@ Rectangle {
                 MenuItem {
                     id: menu_section_space_start_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-section_space_start-checkbox");
                     onTriggered: tracksPointTable.switchFlag(11);
@@ -1033,6 +1049,7 @@ Rectangle {
                 MenuItem {
                     id: menu_section_space_end_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-section_space_end-checkbox");
                     onTriggered: tracksPointTable.switchFlag(12);
@@ -1041,6 +1058,7 @@ Rectangle {
                 MenuItem {
                     id: menu_sectet_turn_point_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     //% "Secret Turn Point"
                     text: qsTrId("point-detail-secret_turn_point-checkbox");
@@ -1049,6 +1067,7 @@ Rectangle {
                 MenuItem {
                     id: menu_sectet_time_gate_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-secret_time_gate-checkbox");
                     onTriggered: tracksPointTable.switchFlag(14);
@@ -1056,6 +1075,7 @@ Rectangle {
                 MenuItem {
                     id: menu_sectet_space_gate_cb
                     visible: menu_flags_reset.visible
+                    height: visible ? implicitHeight : 0
                     checkable: true;
                     text: qsTrId("point-detail-secret_space_gate-checkbox");
                     onTriggered: tracksPointTable.switchFlag(15);
