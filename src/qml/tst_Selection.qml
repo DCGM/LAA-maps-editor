@@ -12,7 +12,8 @@ Item {
         id: polygonList
         anchors.fill: parent
         polygons: [0, 1, 2, 3, 4, 5].map(function(i) {
-            return {"cid": i + 1, "name": "P" + i, "color": "FF0000", "points": [{"lat": 49, "lon": 16}]};
+            return {"cid": i + 1, "name": "P" + i, "color": "FF0000", "points": [{"lat": 49, "lon": 16}],
+                    "closed": true};
         })
     }
 
