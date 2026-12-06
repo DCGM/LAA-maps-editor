@@ -1083,6 +1083,16 @@ Rectangle {
             property int currentRow: listViewPoly.currentIndex
             property alias selection: selectionPolyData
 
+            // Background right-click handler: opens context menu even on empty list
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                z: -1
+                onClicked: (mouse) => {
+                    polyContextMenu.popup();
+                }
+            }
+
             QtObject {
                 id: selectionPolyData
                 property var items: []
