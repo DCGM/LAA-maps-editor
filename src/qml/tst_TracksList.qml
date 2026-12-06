@@ -27,7 +27,8 @@ Item {
             var t = JSON.parse(JSON.stringify(settings));
             t.name = name;
             t.conn = [{"tid": 1, "pid": 1, "type": "none", "flags": -1, "distance": -1, "addTime": 0, "angle": -1,
-                       "radius": -1, "alt_min": -1, "alt_max": -1, "ptr": -1}];
+                       "radius": -1, "alt_min": -1, "alt_max": -1, "ptr": -1,
+                       "computed_angle": 90, "computed_distance": 0}];
             t.poly = [];
             return t;
         }
@@ -55,6 +56,11 @@ Item {
     TestCase {
         name: "TracksList"
         when: windowShown
+
+        function init() {
+            failOnWarning(/Adding an object with a undefined member does not create a role/)
+            failOnWarning(/Binding loop detected/)
+        }
 
         function test_categoryKeptAfterEdit() {
             tracksList.cupData = makeCupData();
