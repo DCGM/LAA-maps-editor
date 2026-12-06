@@ -31,7 +31,13 @@ jobs:
         for /R c:\Qt\Tools\OpenSSL %%f in (*.dll) do copy %%f "%CD%\Release"
       shell: cmd
     - name: Archive build results
+      id: upload
       uses: actions/upload-artifact@v7
       with:
-        name: editor
+        name: editor-windows-${{ github.sha }}
         path: ./build/Release/*
+    - name: Link the Windows build
+      shell: bash
+      run: |
+        echo "### [Download the Windows build (zip)](${{ steps.upload.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
+        echo "Qt ${{ matrix.version }}, commit ${GITHUB_SHA::7}. Unzip and run editor.exe." >> "$GITHUB_STEP_SUMMARY"
