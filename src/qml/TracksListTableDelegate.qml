@@ -291,7 +291,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: textinput.forceActiveFocus()
-                    onWheel: {
+                    onWheel: (wheel) => {
                         if (wheel.angleDelta.y > 0) {
                             text = parseInt(text) + 10;
                         } else {

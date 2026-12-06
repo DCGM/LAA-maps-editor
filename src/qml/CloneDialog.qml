@@ -113,7 +113,7 @@ ApplicationWindow {
                 anchors.fill: parent;
 
                 id: item_mousearea
-                onClicked: {
+                onClicked: (mouse) => {
                     switch(mouse.modifiers){
                     case Qt.ControlModifier:
                         var a = (destinationTable.selStart < index) ? destinationTable.selStart : index;

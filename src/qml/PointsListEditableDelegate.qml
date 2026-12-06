@@ -38,7 +38,7 @@ Item {
         Connections {
             target: loaderEditor.item
 //            function onAccepted() {
-            onAccepted: {
+            function onAccepted() {
 
                 switch (editableDelegate.role) {
                 case "name": // default

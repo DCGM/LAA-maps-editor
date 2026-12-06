@@ -36,7 +36,7 @@ Item {
         anchors.margins: 4
         Connections {
             target: loaderEditor.item
-            onAccepted: {
+            function onAccepted() {
 //            function onAccepted() {
 
                 switch (editableDelegate.role) {
