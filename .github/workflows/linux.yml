@@ -36,21 +36,27 @@ jobs:
       run: cmake --build build -j4
     - name: Test
       if: matrix.check != 'valgrind'
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure --output-junit test-results/junit.xml
     - name: Test under valgrind
       if: matrix.check == 'valgrind'
       env:
         QV4_FORCE_INTERPRETER: 1
         QT_ENABLE_REGEXP_JIT: 0
       run: >
-        ctest --test-dir build --output-on-failure --timeout 1200
+        ctest --test-dir build --output-on-failure --timeout 1200 --output-junit test-results/junit.xml
         -T memcheck --overwrite MemoryCheckCommand=/usr/bin/valgrind
         --overwrite "MemoryCheckCommandOptions=--error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite
         --suppressions=${{ github.workspace }}/tests/valgrind.supp"
+    - name: Test summary
+      if: always()
+      uses: test-summary/action@v2
+      with:
+        paths: build/test-results/junit.xml
     - name: Coverage report
       if: matrix.check == 'coverage'
       run: |
-        gcovr -r . --filter src/ build --txt --xml coverage.xml
+        gcovr -r . --filter src/ build --txt coverage.txt --xml coverage.xml
+        { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
     - name: Upload coverage
       if: matrix.check == 'coverage'
       uses: actions/upload-artifact@v4
