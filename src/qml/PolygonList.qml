@@ -59,7 +59,7 @@ Item {
     }
 
     function polygonSelectionChanged() {
-        if (selection.count === 1) {
+        if (selection.items.length === 1) { // selection.count is not updated yet here
             selection.forEach( function(rowIndex) {
                 var item = pModel.get(rowIndex);
                 polygonSelected(item.cid)
