@@ -152,12 +152,22 @@ Item {
 
     }
 
-    ColumnLayout {
+    ListView {
+        id: listView
         anchors.fill: parent
-        spacing: 0
+        model: pModel
+        clip: true
+        contentWidth: Math.max(width, 520)
+        flickableDirection: Flickable.AutoFlickDirection
+        headerPositioning: ListView.OverlayHeader
+        ScrollBar.horizontal: ScrollBar {
+            policy: listView.contentWidth > listView.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+        }
+        ScrollBar.vertical: ScrollBar {}
 
-        Rectangle {
-            Layout.fillWidth: true
+        header: Rectangle {
+            z: 2
+            width: listView.contentWidth
             height: 30
             color: "#eee"
             RowLayout {
@@ -170,95 +180,87 @@ Item {
             }
         }
 
-        ListView {
-            id: listView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            model: pModel
-            clip: true
-
-            delegate: Rectangle {
-                width: listView.width
-                height: 30
-                color: selection.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#f5f5f5")
-                
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: (mouse) => {
-                        if (mouse.modifiers & Qt.ControlModifier) {
-                            if (selection.contains(index)) {
-                                var newItems = selection.items.filter(i => i !== index);
-                                selection.items = newItems;
-                            } else {
-                                selection.select(index);
-                            }
+        delegate: Rectangle {
+            width: listView.contentWidth
+            height: 30
+            color: selection.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#f5f5f5")
+            
+            MouseArea {
+                anchors.fill: parent
+                onClicked: (mouse) => {
+                    if (mouse.modifiers & Qt.ControlModifier) {
+                        if (selection.contains(index)) {
+                            var newItems = selection.items.filter(i => i !== index);
+                            selection.items = newItems;
                         } else {
-                            selection.clear();
                             selection.select(index);
-                            listView.currentIndex = index;
                         }
+                    } else {
+                        selection.clear();
+                        selection.select(index);
+                        listView.currentIndex = index;
                     }
                 }
+            }
 
-                RowLayout {
-                    anchors.fill: parent
-                    PolygonListDelegate {
-                        Layout.preferredWidth: 50
-                        role: "cid"; value: model.cid; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => {
-                            var tmpValue = value;
-                            if (role == "closed") {
-                                tmpValue = (value === "true")
-                            }
-                            pModel.setProperty(row, role, tmpValue);
-                            tableView.selection.deselect(0, pModel.count-1);
-                            tableView.selection.select(row)
+            RowLayout {
+                anchors.fill: parent
+                PolygonListDelegate {
+                    Layout.preferredWidth: 50
+                    role: "cid"; value: model.cid; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => {
+                        var tmpValue = value;
+                        if (role == "closed") {
+                            tmpValue = (value === "true")
                         }
+                        pModel.setProperty(row, role, tmpValue);
+                        tableView.selection.deselect(0, pModel.count-1);
+                        tableView.selection.select(row)
                     }
-                    PolygonListDelegate {
-                        Layout.preferredWidth: 250
-                        role: "name"; value: model.name; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => {
-                            pModel.setProperty(row, role, value);
-                            tableView.selection.deselect(0, pModel.count-1);
-                            tableView.selection.select(row)
-                        }
+                }
+                PolygonListDelegate {
+                    Layout.preferredWidth: 250
+                    role: "name"; value: model.name; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => {
+                        pModel.setProperty(row, role, value);
+                        tableView.selection.deselect(0, pModel.count-1);
+                        tableView.selection.select(row)
                     }
-                    PolygonListDelegate {
-                        Layout.preferredWidth: 70
-                        role: "color"; value: model.color; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => {
-                            pModel.setProperty(row, role, value);
-                            tableView.selection.deselect(0, pModel.count-1);
-                            tableView.selection.select(row)
-                        }
-                        onOpenColorDialog: (row, prevValue) => {
-                            colorDialog.returnRow = row;
-                            colorDialog.selectedColor = "#" + prevValue
-                            colorDialog.open();
-                        }
+                }
+                PolygonListDelegate {
+                    Layout.preferredWidth: 70
+                    role: "color"; value: model.color; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => {
+                        pModel.setProperty(row, role, value);
+                        tableView.selection.deselect(0, pModel.count-1);
+                        tableView.selection.select(row)
                     }
-                    PolygonListDelegate {
-                        Layout.preferredWidth: 50
-                        role: "point_count"; value: model.point_count; row: index
-                        selected: selection.contains(index)
+                    onOpenColorDialog: (row, prevValue) => {
+                        colorDialog.returnRow = row;
+                        colorDialog.selectedColor = "#" + prevValue
+                        colorDialog.open();
                     }
-                    PolygonListDelegate {
-                        Layout.fillWidth: true
-                        role: "closed"; value: model.closed; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => {
-                            var tmpValue = value;
-                            if (role == "closed") {
-                                tmpValue = (value === "true" || value === true)
-                            }
-                            pModel.setProperty(row, role, tmpValue);
-                            tableView.selection.deselect(0, pModel.count-1);
-                            tableView.selection.select(row)
+                }
+                PolygonListDelegate {
+                    Layout.preferredWidth: 50
+                    role: "point_count"; value: model.point_count; row: index
+                    selected: selection.contains(index)
+                }
+                PolygonListDelegate {
+                    Layout.fillWidth: true
+                    role: "closed"; value: model.closed; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => {
+                        var tmpValue = value;
+                        if (role == "closed") {
+                            tmpValue = (value === "true" || value === true)
                         }
+                        pModel.setProperty(row, role, tmpValue);
+                        tableView.selection.deselect(0, pModel.count-1);
+                        tableView.selection.select(row)
                     }
                 }
             }
