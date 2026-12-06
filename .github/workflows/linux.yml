@@ -55,6 +55,9 @@ jobs:
         for log in build/Testing/Temporary/MemoryChecker.*.log; do
           grep -q 'ERROR SUMMARY: [1-9]' "$log" || continue
           { echo "### $log"; echo '```'; grep -v '^==[0-9]*== *$' "$log" | head -200; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # also as an annotation, which can be read without logging in; newlines are encoded as %0A
+          echo "::error title=valgrind $(basename "$log")::$(grep -v '^==[0-9]*== *$' "$log" | sed 's/^==[0-9]*== //' \
+            | sed '1,/^Parent PID/d' | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
         done
     - name: Upload valgrind logs
       if: failure() && matrix.check == 'valgrind'
@@ -67,21 +70,31 @@ jobs:
       uses: test-summary/action@v2
       with:
         paths: build/test-results/junit.xml
-    - name: Screenshot page
-      if: always() && matrix.check == 'release'
-      run: tests/screenshots-html.sh build/screenshots screenshots.html "Editor screenshots ${GITHUB_SHA::7}"
-    - name: Upload screenshot page
-      id: screenshots
-      if: always() && matrix.check == 'release'
-      uses: actions/upload-artifact@v7
-      with:
-        path: screenshots.html
-        archive: false
-    - name: Link the screenshot page
-      if: always() && matrix.check == 'release' && steps.screenshots.outputs.artifact-url != ''
+    - name: Screenshots
+      if: always() && matrix.check == 'release' && github.event_name == 'push' && hashFiles('build/screenshots/*.png') != ''
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        echo "### [Screenshots](${{ steps.screenshots.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
-        ls build/screenshots 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+        # One commit on the ci-screenshots branch holds the latest screenshots of each branch; the summary shows them.
+        mkdir ci-screenshots
+        cd ci-screenshots
+        git init -q
+        git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        if git fetch -q --depth 1 origin ci-screenshots; then git checkout -q FETCH_HEAD; fi
+        git rm -rq --ignore-unmatch "$GITHUB_REF_NAME"
+        mkdir -p "$GITHUB_REF_NAME"
+        cp ../build/screenshots/*.png "$GITHUB_REF_NAME"/
+        git checkout -q --orphan new-screenshots
+        git add -A
+        git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
+          commit -q -m "Screenshots of ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+        git push -q -f origin HEAD:ci-screenshots
+        echo "### Screenshots" >> "$GITHUB_STEP_SUMMARY"
+        for png in "$GITHUB_REF_NAME"/*.png; do
+          name=$(basename "$png" .png)
+          url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-screenshots/${png}?v=${GITHUB_SHA::7}"
+          echo "**${name}**<br><img src=\"${url}\" width=\"640\"><br>" >> "$GITHUB_STEP_SUMMARY"
+        done
     - name: Coverage report
       if: matrix.check == 'coverage'
       run: |
