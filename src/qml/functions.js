@@ -77,7 +77,8 @@ function mergeKeys(base, changes) {
     return result;
 }
 
-// Rows of the navigation table of one category: the points with a turn point, time gate or space gate.
+// Rows of the navigation table of one category: the turn points and time gates. Hidden gates (space gate only)
+// are left out, the crews must not see them; their distance and time go to the next row.
 // distance and addTime are summed since the previous row. direction is the bearing from the point
 // toward the next gate of the track (hidden gates included), -1 for the last gate.
 function navigationTableRows(trk, points) {
@@ -106,7 +107,7 @@ function navigationTableRows(trk, points) {
         legAddTime += addTime;
 
         var flags = ((c.flags < 0) ? trk.default_flags : c.flags);
-        if (!getFlagsByIndex(0, flags) && !getFlagsByIndex(1, flags) && !getFlagsByIndex(2, flags)) {
+        if (!getFlagsByIndex(0, flags) && !getFlagsByIndex(1, flags)) {
             continue;
         }
 

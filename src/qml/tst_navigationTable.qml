@@ -47,4 +47,12 @@ TestCase {
         compare(Math.round(sum), 97200);
         compare(rows[0].addTime, 240, "VBT entry time + 4 min");
     }
+
+    function test_hiddenGatesAreLeftOut() {
+        var rows = F.navigationTableRows(data.track, data.points);
+        compare(rows.length, 7, "VBT, OB1-OB4, ČB, KBT");
+        for (var i = 0; i < rows.length; i++) {
+            verify(rows[i].name.indexOf("TB") === -1, rows[i].name + " is a hidden gate");
+        }
+    }
 }
