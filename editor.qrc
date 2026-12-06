@@ -42,6 +42,7 @@
 
         <file>src/qml/functions.js</file>
         <file>src/qml/geom.js</file>
+        <file>src/qml/trackcalc.js</file>
         <file>src/qml/parseCup.js</file>
         <file>src/qml/parser_fn.js</file>
 
