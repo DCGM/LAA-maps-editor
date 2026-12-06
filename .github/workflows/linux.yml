@@ -3,6 +3,8 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # the coverage job pushes the badge to the badges branch
     strategy:
       fail-fast: false
       matrix:
@@ -11,7 +13,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
       LC_ALL: C.UTF-8
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
       with:
         fetch-depth: 0
     - name: Install Qt
@@ -56,7 +58,7 @@ jobs:
         done
     - name: Upload valgrind logs
       if: failure() && matrix.check == 'valgrind'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: valgrind-logs
         path: build/Testing/Temporary/MemoryChecker.*.log
@@ -83,11 +85,32 @@ jobs:
     - name: Coverage report
       if: matrix.check == 'coverage'
       run: |
-        gcovr -r . --filter src/ build --txt coverage.txt --xml coverage.xml
+        gcovr -r . --filter src/ build --txt coverage.txt --xml coverage.xml --json-summary coverage-summary.json
         { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+    - name: Coverage badge
+      if: matrix.check == 'coverage' && github.event_name == 'push'
+        && (github.ref_name == 'master' || github.ref_name == 'editor-next')
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        percent=$(jq '.line_percent | floor' coverage-summary.json)
+        color=red
+        if [ "$percent" -ge 50 ]; then color=yellow; fi
+        if [ "$percent" -ge 80 ]; then color=brightgreen; fi
+        mkdir badges
+        cd badges
+        git init -q
+        git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        git fetch -q origin badges && git checkout -q badges || git checkout -q --orphan badges
+        echo "{\"schemaVersion\": 1, \"label\": \"coverage\", \"message\": \"${percent}%\", \"color\": \"${color}\"}" \
+          > "coverage-${GITHUB_REF_NAME}.json"
+        git add .
+        git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
+          commit -q -m "coverage ${GITHUB_REF_NAME} ${GITHUB_SHA::7}: ${percent}%" || exit 0
+        git push -q origin badges
     - name: Upload coverage
       if: matrix.check == 'coverage'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: coverage
         path: coverage.xml

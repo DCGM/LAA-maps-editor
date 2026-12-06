@@ -8,7 +8,7 @@ jobs:
         os: [windows-latest]
         version: ['6.8.1']
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
@@ -31,7 +31,7 @@ jobs:
         for /R c:\Qt\Tools\OpenSSL %%f in (*.dll) do copy %%f "%CD%\Release"
       shell: cmd
     - name: Archive build results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: editor
         path: ./build/Release/*

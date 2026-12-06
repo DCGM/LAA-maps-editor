@@ -2,6 +2,7 @@
 
 
 [![Copr build status](https://copr.fedorainfracloud.org/coprs/jmlich/laa/package/editor/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/jmlich/laa/package/editor/)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/DCGM/LAA-maps-editor/badges/coverage-master.json)](https://github.com/DCGM/LAA-maps-editor/actions/workflows/linux.yml)
 
 Application for designing of navigation competition tasks for purposes of [ppt.laacr.cz](https://ppt.laacr.cz).
 
