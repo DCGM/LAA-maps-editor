@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QUrl>
 
 #include <QString>
@@ -49,9 +50,9 @@ QByteArray FileReader::read_local(const QString& filename)
     return file.readAll();
 }
 
-void FileReader::write(const QUrl& filename, QByteArray data)
+bool FileReader::write(const QUrl& filename, QByteArray data)
 {
-    write_local(filename.toLocalFile(), data);
+    return write_local(filename.toLocalFile(), data);
 }
 
 void FileReader::copy_file(const QUrl& filename, const QUrl& newFilename)
@@ -70,13 +71,13 @@ void FileReader::remove_if_exists(const QUrl& filename)
     }
 }
 
-void FileReader::writeUTF8(const QUrl& filename, QByteArray data)
+bool FileReader::writeUTF8(const QUrl& filename, QByteArray data)
 {
 
-    QFile file(filename.toLocalFile());
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        qWarning() << "Cannot open file" << filename;
-        return;
+    QSaveFile file(filename.toLocalFile());
+    if (!file.open(QIODevice::WriteOnly)) {
+        qWarning() << "Cannot open file" << filename << file.errorString();
+        return false;
     }
 
     QTextStream streamFileOut(&file);
@@ -84,18 +85,27 @@ void FileReader::writeUTF8(const QUrl& filename, QByteArray data)
     streamFileOut << QString::fromUtf8(data);
     streamFileOut.flush();
 
-    file.close();
+    if (!file.commit()) {
+        qWarning() << "Cannot write file" << filename << file.errorString();
+        return false;
+    }
+    return true;
 }
 
-void FileReader::write_local(const QString& filename, QByteArray data)
+bool FileReader::write_local(const QString& filename, QByteArray data)
 {
-    QFile file(filename);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        qWarning() << "Cannot open file" << filename;
-        return;
+    QSaveFile file(filename);
+    if (!file.open(QIODevice::WriteOnly)) {
+        qWarning() << "Cannot open file" << filename << file.errorString();
+        return false;
     }
 
     file.write(data);
+    if (!file.commit()) {
+        qWarning() << "Cannot write file" << filename << file.errorString();
+        return false;
+    }
+    return true;
 }
 
 bool FileReader::file_exists(const QUrl& filename)

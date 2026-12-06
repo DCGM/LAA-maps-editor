@@ -153,10 +153,14 @@ ApplicationWindow {
                         saveFileDialog.open()
                         return;
                     }
-                    document_changed = false;
 
                     console.log("writting " + opened_track_filename)
-                    file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
+                    if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
+                        saveErrorDialog.fileName = opened_track_filename;
+                        saveErrorDialog.open();
+                        return;
+                    }
+                    document_changed = false;
                     storeTrackSettings_with_dir_check(opened_track_filename);
 
                 }
@@ -732,7 +736,6 @@ ApplicationWindow {
         property var action; // function called
 
         onAccepted: {
-            document_changed = false;
             if (currentFile.toString().endsWith(".json")) {
                 if (String(file).match(/\.json$/)) {
                     opened_track_filename = file;
@@ -746,10 +749,14 @@ ApplicationWindow {
             }
 
 
-            recentlyOpenedFiles.tryAppend(String(opened_track_filename))
-
             console.log("writting " + opened_track_filename)
-            file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
+            if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
+                saveErrorDialog.fileName = opened_track_filename;
+                saveErrorDialog.open();
+                return;
+            }
+            document_changed = false;
+            recentlyOpenedFiles.tryAppend(String(opened_track_filename))
             storeTrackSettings_with_dir_check(Qt.resolvedUrl(tucekSettingsCSV));
 
             action();
@@ -774,7 +781,12 @@ ApplicationWindow {
                     return;
                 }
                 console.log("writting " + opened_track_filename)
-                file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks));
+                if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
+                    saveErrorDialog.fileName = opened_track_filename;
+                    saveErrorDialog.open();
+                    return;
+                }
+                document_changed = false;
                 storeTrackSettings_with_dir_check(Qt.resolvedUrl(tucekSettingsCSV));
 
                 action();
@@ -785,6 +797,16 @@ ApplicationWindow {
     }
 
 
+
+    MessageDialog {
+        id: saveErrorDialog
+        property string fileName
+        //% "Error"
+        title: qsTrId("error-dialog")
+        //% "Cannot save the file %1. Your changes have not been saved."
+        text: qsTrId("save-error-text").arg(fileName)
+        buttons: MessageDialog.Ok
+    }
 
     Platform.FileDialog {
         id: importFileDialog

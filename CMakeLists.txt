@@ -66,6 +66,15 @@ add_executable(atest-editor WIN32
 
 add_definitions(-DQUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME atest-editor COMMAND atest-editor)
+
+find_package(Qt6 COMPONENTS Test REQUIRED)
+add_executable(tst_filereader
+  tests/tst_filereader.cpp
+  src/filereader.cpp
+)
+target_include_directories(tst_filereader PRIVATE src)
+target_link_libraries(tst_filereader PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME tst_filereader COMMAND tst_filereader)
 set_target_properties(atest-editor PROPERTIES COMPILE_DEFINITIONS RUN_TESTS=1)
 
 
