@@ -33,6 +33,14 @@ Item {
             compare(F.basename(refIn),refOut)
         }
 
+        function test_addExtension() {
+            compare(F.addExtension("file:///tmp/track", "json"), "file:///tmp/track.json")
+            compare(F.addExtension("file:///tmp/track.json", "json"), "file:///tmp/track.json")
+            compare(F.addExtension("file:///tmp/TRACK.JSON", "json"), "file:///tmp/TRACK.JSON")
+            compare(F.addExtension("file:///tmp/1. kolo", "html"), "file:///tmp/1. kolo.html")
+            compare(F.addExtension("file:///tmp/track.kml", "html"), "file:///tmp/track.kml.html")
+        }
+
         function test_addSlashes() {
             var refIn  = "qt \"string\" rules"
             var refOut = "qt \\\"string\\\" rules"
