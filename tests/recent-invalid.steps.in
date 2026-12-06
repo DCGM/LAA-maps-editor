@@ -1,0 +1,31 @@
+# Steps for the ui_recent_invalid test, see src/screenshotsteps.h. A failed js step fails the test.
+# A recently opened file that cannot be loaded is removed from the menu, and the document stays as it is.
+js map.url = ""
+js map.airspaceUrl = ""
+js tracks = JSON.parse(file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json"))
+js opened_track_filename = "file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json"
+js file_reader.write("file://@CMAKE_CURRENT_BINARY_DIR@/recent-invalid.json", "not JSON")
+js recentlyOpenedFiles.tryAppend("file://@CMAKE_CURRENT_BINARY_DIR@/recent-invalid.json")
+js recentlyOpenedFiles.tryAppend("file://@CMAKE_CURRENT_BINARY_DIR@/recent-missing.json")
+
+# Without unsaved changes: not valid JSON.
+js recentFilesMenu.actionAt(0).trigger()
+wait 300
+js if (recentlyOpenedFiles.count !== 1) throw new Error("the file is still in the list")
+js if (!loadErrorDialog.visible) throw new Error("no error message")
+js if (document_changed || tracks.points.length !== 21) throw new Error("the document has changed")
+js if (opened_track_filename.indexOf("track-2026.json") < 0) throw new Error("the file name has changed")
+js loadErrorDialog.close()
+wait 300
+
+# With unsaved changes, after Discard: the file does not exist.
+js document_changed = true
+js recentFilesMenu.actionAt(0).trigger()
+wait 300
+js confirmUnsavedDialog.discarded()
+js confirmUnsavedDialog.close()
+wait 300
+js if (recentlyOpenedFiles.count !== 0) throw new Error("the file is still in the list")
+js if (!loadErrorDialog.visible) throw new Error("no error message")
+js if (!document_changed || tracks.points.length !== 21) throw new Error("the document has changed")
+js if (opened_track_filename.indexOf("track-2026.json") < 0) throw new Error("the file name has changed")

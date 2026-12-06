@@ -606,6 +606,11 @@ By installing, copying or other use of Software User declares he/she has read th
         <source>Your changes have not been saved.</source>
         <translation>Your changes have not been saved.</translation>
     </message>
+    <message id="load-error-text">
+        <location filename="../src/qml/MainWindow.qml" line="805"/>
+        <source>Cannot open the file %1. It has been removed from the recently opened files.</source>
+        <translation>Cannot open the file %1. It has been removed from the recently opened files.</translation>
+    </message>
     <message id="error-defaults-file">
         <location filename="../src/qml/MainWindow.qml" line="916"/>
         <source>Cannot load defaults</source>
