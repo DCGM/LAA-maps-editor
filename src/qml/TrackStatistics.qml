@@ -74,11 +74,13 @@ ApplicationWindow {
         Text {
             // value in task
             id: turnpoints_value_in_task
-            text: Math.round(parseFloat(turnpoints_number.text, 10) * parseFloat(turnpoints_scoring_value.text, 10),2)
+            text: Math.round(parseFloat(turnpoints_number.text, 10) * parseFloat(turnpoints_scoring_value.text, 10)
+                             * 100) / 100
         }
         Text {
             // % of task
-            text: Math.round(100.0*parseFloat(turnpoints_value_in_task.text, 10)/parseFloat(total_score.text,10),2);
+            text: Math.round(100.0*parseFloat(turnpoints_value_in_task.text, 10)/parseFloat(total_score.text,10)
+                             * 100) / 100;
         }
 
         /////
@@ -98,11 +100,13 @@ ApplicationWindow {
         Text {
             // value in task
             id: timegates_value_in_task
-            text: Math.round(parseFloat(timegates_number.text, 10) * parseFloat(timegates_scoring_value.text, 10),2)
+            text: Math.round(parseFloat(timegates_number.text, 10) * parseFloat(timegates_scoring_value.text, 10)
+                             * 100) / 100
         }
         Text {
             // % of task
-            text: Math.round(100.0*parseFloat(timegates_value_in_task.text, 10)/parseFloat(total_score.text,10),2);
+            text: Math.round(100.0*parseFloat(timegates_value_in_task.text, 10)/parseFloat(total_score.text,10)
+                             * 100) / 100;
         }
 
         /////
@@ -123,11 +127,13 @@ ApplicationWindow {
         Text {
             // value in task
             id: spacegates_value_in_task
-            text: Math.round(parseFloat(spacegates_number.text, 10) * parseFloat(spacegates_scoring_value.text, 10),2)
+            text: Math.round(parseFloat(spacegates_number.text, 10) * parseFloat(spacegates_scoring_value.text, 10)
+                             * 100) / 100
         }
         Text {
             // % of task
-            text: Math.round(100.0*parseFloat(spacegates_value_in_task.text, 10)/parseFloat(total_score.text,10),2);
+            text: Math.round(100.0*parseFloat(spacegates_value_in_task.text, 10)/parseFloat(total_score.text,10)
+                             * 100) / 100;
         }
 
 
@@ -148,11 +154,13 @@ ApplicationWindow {
         Text {
             // value in task
             id: markers_value_in_task
-            text: Math.round(parseFloat(markers_number.text, 10) * parseFloat(markers_scoring_value.text, 10),2)
+            text: Math.round(parseFloat(markers_number.text, 10) * parseFloat(markers_scoring_value.text, 10)
+                             * 100) / 100
         }
         Text {
             // % of task
-            text: Math.round(100.0*parseFloat(markers_value_in_task.text, 10)/parseFloat(total_score.text,10),2);
+            text: Math.round(100.0*parseFloat(markers_value_in_task.text, 10)/parseFloat(total_score.text,10)
+                             * 100) / 100;
         }
 
 
@@ -173,11 +181,13 @@ ApplicationWindow {
         Text {
             // value in task
             id: photos_value_in_task
-            text: Math.round(parseFloat(photos_number.text, 10) * parseFloat(photos_scoring_value.text, 10),2)
+            text: Math.round(parseFloat(photos_number.text, 10) * parseFloat(photos_scoring_value.text, 10)
+                             * 100) / 100
         }
         Text {
             // % of task
-            text: Math.round(100.0*parseFloat(photos_value_in_task.text, 10)/parseFloat(total_score.text,10),2);
+            text: Math.round(100.0*parseFloat(photos_value_in_task.text, 10)/parseFloat(total_score.text,10)
+                             * 100) / 100;
         }
 
 
@@ -203,7 +213,8 @@ ApplicationWindow {
 
         Text {
             // % of task
-            text: Math.round(100.0*parseFloat(other_value_in_task.text, 10)/parseFloat(total_score.text,10),2);
+            text: Math.round(100.0*parseFloat(other_value_in_task.text, 10)/parseFloat(total_score.text,10)
+                             * 100) / 100;
         }
 
 
@@ -225,13 +236,13 @@ ApplicationWindow {
 
         Text {
             id: total_score
-            text: Math.round(parseFloat(turnpoints_value_in_task.text,10)
+            text: Math.round((parseFloat(turnpoints_value_in_task.text,10)
                              + parseFloat(timegates_value_in_task.text,10)
                              + parseFloat(spacegates_value_in_task.text,10)
                              + parseFloat(markers_value_in_task.text,10)
                              + parseFloat(photos_value_in_task.text,10)
                              + parseFloat(other_value_in_task.text,10)
-                             , 2)
+                             ) * 100) / 100
         }
 
 
