@@ -42,6 +42,10 @@ Rectangle {
         if (computedData === undefined) {
             return;
         }
+        // the dialog properties and the table must match cupData before they are written back
+        if (cupDataChangedWhileHidden) {
+            cupDataToTables();
+        }
 
         var catIndex = categoryChooser.currentIndex
         var allTracks = cupData.tracks
@@ -98,10 +102,28 @@ Rectangle {
     signal newTracks(variant t);
     signal categoryChanged(int index);
 
+    // a hidden tab does not rebuild its table on every edit, it does it when it is shown again
+    property bool cupDataChangedWhileHidden: false
+    onVisibleChanged: {
+        if (visible && cupDataChangedWhileHidden) {
+            cupDataToTables();
+        }
+    }
+
     onCupDataChanged: {
         if (cupData === undefined) {
             return;
         }
+        // the map shows the selected category, so it must stay valid
+        if (!visible && (categoryChooser.currentIndex < cupData.tracks.length)) {
+            cupDataChangedWhileHidden = true;
+            return;
+        }
+        cupDataToTables();
+    }
+
+    function cupDataToTables() {
+        cupDataChangedWhileHidden = false;
         categories.clear();
 
         var tracks = cupData.tracks;
