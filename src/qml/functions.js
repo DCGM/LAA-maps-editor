@@ -80,8 +80,9 @@ function mergeKeys(base, changes) {
 // Rows of the navigation table of one category: the turn points and time gates. Hidden gates (space gate only)
 // are left out, the crews must not see them; their distance and time go to the next row.
 // distance and addTime are summed since the previous row. direction is the bearing from the point
-// toward the next gate of the track (hidden gates included), -1 for the last gate.
-function navigationTableRows(trk, points) {
+// toward the next gate of the track (hidden gates included), -1 for the last gate. With legs (from
+// trackcalc computeTrack) it follows the shape of the next leg: the first point of a polyline or an arc.
+function navigationTableRows(trk, points, legs) {
     function pointByPid(pid) {
         for (var i = 0; i < points.length; i++) {
             if (points[i].pid === pid) {
@@ -118,6 +119,21 @@ function navigationTableRows(trk, points) {
         var direction = -1;
         if (i + 1 < conns.length) {
             var next = pointByPid(conns[i + 1].pid);
+            if (legs !== undefined) {
+                for (var l = 0; l < legs.length; l++) {
+                    if (legs[l].idx !== i + 1) {
+                        continue;
+                    }
+                    // the first point of an arc can be the point itself, it gives no direction
+                    for (var p = 0; p < legs[l].path.length; p++) {
+                        var pathPoint = legs[l].path[p];
+                        if (G.getDistanceTo(pt.lat, pt.lon, pathPoint.lat, pathPoint.lon) > 1) {
+                            next = pathPoint;
+                            break;
+                        }
+                    }
+                }
+            }
             if (next !== undefined) {
                 direction = G.getBearingTo(pt.lat, pt.lon, next.lat, next.lon);
             }

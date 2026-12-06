@@ -1483,7 +1483,7 @@ ApplicationWindow {
                 str += "<table>\n";
                 str += "<tr><th>" + qsTr("Waypoint") + "</th><th>" + qsTr("Direction") + "</th><th>" + qsTr("Distance") + "</th><th>" + qsTr("Cumulative Dist.") + "</th><th>" + qsTr("Extra Time") + "</th><th>" + qsTr("Notes") + "</th></tr>\n";
 
-                var rows = F.navigationTableRows(trk, points);
+                var rows = F.navigationTableRows(trk, points, T.computeTrack(trk, points, tracks.poly).legs);
                 for (var i = 0; i < rows.length; i++) {
                     var row = rows[i];
                     var displayDirection = (row.direction < 0) ? "" : Math.round(row.direction) + "°";

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "functions.js" as F
+import "trackcalc.js" as T
 
 TestCase {
     name: "navigationTableRows"
@@ -46,6 +47,38 @@ TestCase {
         }
         compare(Math.round(sum), 97200);
         compare(rows[0].addTime, 240, "VBT entry time + 4 min");
+    }
+
+    // A west of B; the leg from A to B follows a polygon that goes north first, or an arc around a centre between them.
+    property var shapePoints: [{"pid": 1, "name": "A", "lat": 49.0, "lon": 16.0},
+                               {"pid": 2, "name": "B", "lat": 49.0, "lon": 16.1},
+                               {"pid": 3, "name": "C", "lat": 49.0, "lon": 16.05}]
+    property var shapePoly: [{"cid": 7, "name": "north", "closed": false,
+                              "points": [{"lat": 49.05, "lon": 16.0}, {"lat": 49.05, "lon": 16.1}]}]
+
+    function shapeTrack(type, ptr) {
+        return {"name": "X", "default_flags": 3, "default_addTime": 0,
+                "conn": [{"tid": 1, "pid": 1, "type": "line", "flags": 3, "distance": -1, "addTime": 0, "ptr": -1,
+                          "computed_distance": 0},
+                         {"tid": 2, "pid": 2, "type": type, "flags": 3, "distance": -1, "addTime": 0, "ptr": ptr,
+                          "computed_distance": 10000}]};
+    }
+
+    function test_directionFollowsPolyline() {
+        var trk = shapeTrack("polyline", 7);
+        var straight = F.navigationTableRows(trk, shapePoints);
+        compare(Math.round(straight[0].direction), 90, "without legs: straight toward B");
+        var legs = T.computeTrack(trk, shapePoints, shapePoly).legs;
+        var rows = F.navigationTableRows(trk, shapePoints, legs);
+        compare(Math.round(rows[0].direction), 0, "with legs: north, along the polygon");
+    }
+
+    function test_directionFollowsArc() {
+        var trk = shapeTrack("arc1", 3);
+        var legs = T.computeTrack(trk, shapePoints, shapePoly).legs;
+        var direction = F.navigationTableRows(trk, shapePoints, legs)[0].direction;
+        verify(Math.min(Math.abs(direction), Math.abs(direction - 180), Math.abs(direction - 360)) < 20,
+               "the arc leaves A to the north or south, not east: " + direction);
     }
 
     function test_hiddenGatesAreLeftOut() {
