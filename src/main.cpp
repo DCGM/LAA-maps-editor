@@ -33,16 +33,8 @@ void myMessageHandler(QtMsgType type, const QMessageLogContext& context,
 
     QString txt;
 
-#if defined(Q_OS_LINUX)
-    const QString logDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    if (!QDir(logDir).exists())
-        QDir().mkpath(logDir);
-    QFile outFile(logDir + QDir::separator() + "editor.log");
-#elif defined(Q_OS_WIN) || defined(Q_OS_WIN32) || defined(Q_OS_WIN64)
-    QFile outFile("editor.log");
-#else
-    QFile outFile("editor.log");
-#endif
+    static QMutex outFileMutex;
+    static QFile outFile;
 
     QTextStream std_out(stdout, QIODevice::WriteOnly);
     QTextStream std_err(stderr, QIODevice::WriteOnly);
@@ -95,13 +87,27 @@ void myMessageHandler(QtMsgType type, const QMessageLogContext& context,
         break;
     }
 
-    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
-        std_err << "Failed to open log file: " << outFile.errorString() << Qt::endl;
-    } else {
-        QTextStream ts(&outFile);
-        ts << txt << Qt::endl;
-        outFile.close();
+    QMutexLocker locker(&outFileMutex);
+    if (!outFile.isOpen()) {
+#if defined(Q_OS_LINUX)
+        const QString logDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        if (!QDir(logDir).exists())
+            QDir().mkpath(logDir);
+        outFile.setFileName(logDir + QDir::separator() + "editor.log");
+#elif defined(Q_OS_WIN) || defined(Q_OS_WIN32) || defined(Q_OS_WIN64)
+        outFile.setFileName("editor.log");
+#else
+        outFile.setFileName("editor.log");
+#endif
+        if (!outFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
+            std_err << "Failed to open log file: " << outFile.errorString() << Qt::endl;
+            return;
+        }
     }
+
+    QTextStream ts(&outFile);
+    ts << txt << Qt::endl;
+    outFile.flush();
 }
 
 int main(int argc, char* argv[])
