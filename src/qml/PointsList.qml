@@ -339,12 +339,22 @@ Item {
         }
     }
 
-    ColumnLayout {
+    ListView {
+        id: listView
         anchors.fill: parent
-        spacing: 0
+        model: pModel
+        clip: true
+        contentWidth: Math.max(width, 570)
+        flickableDirection: Flickable.AutoFlickDirection
+        headerPositioning: ListView.OverlayHeader
+        ScrollBar.horizontal: ScrollBar {
+            policy: listView.contentWidth > listView.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+        }
+        ScrollBar.vertical: ScrollBar {}
 
-        Rectangle {
-            Layout.fillWidth: true
+        header: Rectangle {
+            z: 2
+            width: listView.contentWidth
             height: 30
             color: "#eee"
             RowLayout {
@@ -356,82 +366,74 @@ Item {
             }
         }
 
-        ListView {
-            id: listView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            model: pModel
-            clip: true
+        onCountChanged: {
+            if (lateSelect !== undefined) {
+                selection.clear();
+                selection.select(lateSelect)
+                listView.currentIndex = lateSelect;
+                lateSelect = undefined;
+            }
+        }
 
-            onCountChanged: {
-                if (lateSelect !== undefined) {
-                    selection.clear();
-                    selection.select(lateSelect)
-                    listView.currentIndex = lateSelect;
-                    lateSelect = undefined;
+        delegate: Rectangle {
+            width: listView.contentWidth
+            height: 30
+            color: selection.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#f5f5f5")
+            
+            MouseArea {
+                anchors.fill: parent
+                onClicked: (mouse) => {
+                    if (mouse.modifiers & Qt.ShiftModifier) {
+                        // range from the current row, both ends included
+                        var range = [];
+                        var first = Math.min(listView.currentIndex, index);
+                        var last = Math.max(listView.currentIndex, index);
+                        for (var i = first; i <= last; i++) {
+                            range.push(i);
+                        }
+                        selection.items = range;
+                    } else if (mouse.modifiers & Qt.ControlModifier) {
+                        if (selection.contains(index)) {
+                            var newItems = selection.items.filter(i => i !== index);
+                            selection.items = newItems;
+                        } else {
+                            selection.select(index);
+                        }
+                    } else {
+                        selection.clear();
+                        selection.select(index);
+                        listView.currentIndex = index;
+                    }
+                    pointSelected(model.pid);
                 }
             }
 
-            delegate: Rectangle {
-                width: listView.width
-                height: 30
-                color: selection.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#f5f5f5")
-                
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: (mouse) => {
-                        if (mouse.modifiers & Qt.ShiftModifier) {
-                            // range from the current row, both ends included
-                            var range = [];
-                            var first = Math.min(listView.currentIndex, index);
-                            var last = Math.max(listView.currentIndex, index);
-                            for (var i = first; i <= last; i++) {
-                                range.push(i);
-                            }
-                            selection.items = range;
-                        } else if (mouse.modifiers & Qt.ControlModifier) {
-                            if (selection.contains(index)) {
-                                var newItems = selection.items.filter(i => i !== index);
-                                selection.items = newItems;
-                            } else {
-                                selection.select(index);
-                            }
-                        } else {
-                            selection.clear();
-                            selection.select(index);
-                            listView.currentIndex = index;
-                        }
-                        pointSelected(model.pid);
-                    }
+            RowLayout {
+                anchors.fill: parent
+                PointsListEditableDelegate {
+                    Layout.preferredWidth: 50
+                    role: "pid"; value: model.pid; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
                 }
-
-                RowLayout {
-                    anchors.fill: parent
-                    PointsListEditableDelegate {
-                        Layout.preferredWidth: 50
-                        role: "pid"; value: model.pid; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
-                    }
-                    PointsListEditableDelegate {
-                        Layout.preferredWidth: 200
-                        role: "name"; value: model.name; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
-                        onReverseGeocoding: (row) => { tableView.startReverseGeocoding(row); }
-                    }
-                    PointsListEditableDelegate {
-                        Layout.preferredWidth: 150
-                        role: "lat"; value: model.lat; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
-                    }
-                    PointsListEditableDelegate {
-                        Layout.fillWidth: true
-                        role: "lon"; value: model.lon; row: index
-                        selected: selection.contains(index)
-                        onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
-                    }
+                PointsListEditableDelegate {
+                    Layout.preferredWidth: 200
+                    role: "name"; value: model.name; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
+                    onReverseGeocoding: (row) => { tableView.startReverseGeocoding(row); }
+                }
+                PointsListEditableDelegate {
+                    Layout.preferredWidth: 150
+                    role: "lat"; value: model.lat; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
+                }
+                PointsListEditableDelegate {
+                    Layout.fillWidth: true
+                    role: "lon"; value: model.lon; row: index
+                    selected: selection.contains(index)
+                    onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
                 }
             }
         }

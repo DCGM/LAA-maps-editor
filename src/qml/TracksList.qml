@@ -552,109 +552,103 @@ Rectangle {
                 onItemsChanged: selectionChanged()
             }
 
-            Flickable {
+            ListView {
+                id: listView
                 anchors.fill: parent
-                contentWidth: 1020
-                contentHeight: parent.height
+                model: tracksModel
                 clip: true
+                contentWidth: 1020
+                flickableDirection: Flickable.AutoFlickDirection
                 boundsBehavior: Flickable.StopAtBounds
+                headerPositioning: ListView.OverlayHeader
+                ScrollBar.horizontal: ScrollBar {
+                    policy: listView.contentWidth > listView.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                }
+                ScrollBar.vertical: ScrollBar {}
 
-                ColumnLayout {
-                    width: 1020
-                    height: parent.height
-                    spacing: 0
+                // Header Row
+                header: Rectangle {
+                    z: 2
+                    width: listView.contentWidth
+                    height: 30
+                    color: "#eee"
+                    border.color: "#ccc"
+                    Row {
+                        id: headerRow
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 0
+                        Rectangle { width: 50; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-id"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 180; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-point"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 100; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-type"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 60; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-angle"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 70; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-distance"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 80; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-distance-sum"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 80; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-addTime"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 60; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-radius"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 150; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-flags"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 70; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-alt_min"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 70; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-alt_max"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                        Rectangle { width: 50; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-ptr"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                    }
+                }
 
-                    // Header Row
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 30
-                        color: "#eee"
-                        border.color: "#ccc"
-                        Row {
-                            id: headerRow
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 0
-                            Rectangle { width: 50; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-id"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 180; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-point"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 100; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-type"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 60; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-angle"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 70; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-distance"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 80; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-distance-sum"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 80; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-addTime"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 60; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-radius"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 150; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-flags"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 70; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-alt_min"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 70; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-alt_max"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
-                            Rectangle { width: 50; height: 30; color: "transparent"; border.color: "#ccc"; Text { text: qsTrId("tracks-list-ptr"); anchors.fill: parent; anchors.margins: 4; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; font.pixelSize: 11; font.bold: true } }
+                delegate: Rectangle {
+                    width: listView.contentWidth
+                    height: 30
+                    color: selectionData.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#eee")
+
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                if (!selectionData.contains(index)) {
+                                    selectionData.clear();
+                                    listView.currentIndex = index;
+                                    selectionData.select(index);
+                                }
+                                tracksContextMenu.popup();
+                            } else {
+                                if (mouse.modifiers & Qt.ShiftModifier) {
+                                    // range from the current row, both ends included
+                                    var range = [];
+                                    var first = Math.min(listView.currentIndex, index);
+                                    var last = Math.max(listView.currentIndex, index);
+                                    for (var i = first; i <= last; i++) {
+                                        range.push(i);
+                                    }
+                                    selectionData.items = range;
+                                } else if (mouse.modifiers & Qt.ControlModifier) {
+                                    if (selectionData.contains(index)) {
+                                        var newItems = selectionData.items.filter(i => i !== index);
+                                        selectionData.items = newItems;
+                                    } else {
+                                        selectionData.select(index);
+                                    }
+                                } else {
+                                    selectionData.clear();
+                                    listView.currentIndex = index;
+                                    selectionData.select(index);
+                                }
+                            }
                         }
                     }
 
-                    ListView {
-                        id: listView
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        model: tracksModel
-                        clip: true
-
-                        delegate: Rectangle {
-                            width: headerRow.width
-                            height: 30
-                            color: selectionData.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#eee")
-
-                            MouseArea {
-                                anchors.fill: parent
-                                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                onClicked: (mouse) => {
-                                    if (mouse.button === Qt.RightButton) {
-                                        if (!selectionData.contains(index)) {
-                                            selectionData.clear();
-                                            listView.currentIndex = index;
-                                            selectionData.select(index);
-                                        }
-                                        tracksContextMenu.popup();
-                                    } else {
-                                        if (mouse.modifiers & Qt.ShiftModifier) {
-                                            // range from the current row, both ends included
-                                            var range = [];
-                                            var first = Math.min(listView.currentIndex, index);
-                                            var last = Math.max(listView.currentIndex, index);
-                                            for (var i = first; i <= last; i++) {
-                                                range.push(i);
-                                            }
-                                            selectionData.items = range;
-                                        } else if (mouse.modifiers & Qt.ControlModifier) {
-                                            if (selectionData.contains(index)) {
-                                                var newItems = selectionData.items.filter(i => i !== index);
-                                                selectionData.items = newItems;
-                                            } else {
-                                                selectionData.select(index);
-                                            }
-                                        } else {
-                                            selectionData.clear();
-                                            listView.currentIndex = index;
-                                            selectionData.select(index);
-                                        }
-                                    }
-                                }
-                            }
-
-                            Row {
-                                spacing: 0
-                                anchors.fill: parent
-                                TracksListTableDelegate { width: 50; role: "tid"; value: model.tid; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 180; role: "pid"; value: model.pid; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 100; role: "type"; value: model.type; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 60; role: "angle"; value: model.angle; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 70; role: "distance"; value: model.distance; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 80; role: "distance_sum"; value: model.distance_sum; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 80; role: "addTime"; value: model.addTime; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 60; role: "radius"; value: model.radius; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 150; role: "flags"; value: model.flags; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 70; role: "alt_min"; value: model.alt_min; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 70; role: "alt_max"; value: model.alt_max; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                                TracksListTableDelegate { width: 50; role: "ptr"; value: model.ptr; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
-                            }
-                        }
+                    Row {
+                        spacing: 0
+                        anchors.fill: parent
+                        TracksListTableDelegate { width: 50; role: "tid"; value: model.tid; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 180; role: "pid"; value: model.pid; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 100; role: "type"; value: model.type; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 60; role: "angle"; value: model.angle; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 70; role: "distance"; value: model.distance; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 80; role: "distance_sum"; value: model.distance_sum; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 80; role: "addTime"; value: model.addTime; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 60; role: "radius"; value: model.radius; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 150; role: "flags"; value: model.flags; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 70; role: "alt_min"; value: model.alt_min; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 70; role: "alt_max"; value: model.alt_max; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
+                        TracksListTableDelegate { width: 50; role: "ptr"; value: model.ptr; row: index; selected: selectionData.contains(index); comboModel: pointsModel; typeModel: connectionTypeModel; category_defaults: propsDetail; onChangeModel: (row, role, value) => { tracksModel.setProperty(row, role, value); selectionData.clear(); } }
                     }
                 }
             }
@@ -1129,13 +1123,24 @@ Rectangle {
                 onItemsChanged: selectionChanged()
             }
 
-            ColumnLayout {
+            ListView {
+                id: listViewPoly
                 anchors.fill: parent
-                spacing: 0
+                model: selectedPolygonsModel
+                clip: true
+                contentWidth: 350
+                flickableDirection: Flickable.AutoFlickDirection
+                boundsBehavior: Flickable.StopAtBounds
+                headerPositioning: ListView.OverlayHeader
+                ScrollBar.horizontal: ScrollBar {
+                    policy: listViewPoly.contentWidth > listViewPoly.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                }
+                ScrollBar.vertical: ScrollBar {}
 
                 // Header Row
-                Rectangle {
-                    Layout.fillWidth: true
+                header: Rectangle {
+                    z: 2
+                    width: Math.max(listViewPoly.width, listViewPoly.contentWidth)
                     height: 30
                     color: "#eee"
                     border.color: "#ccc"
@@ -1149,62 +1154,54 @@ Rectangle {
                     }
                 }
 
-                ListView {
-                    id: listViewPoly
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    model: selectedPolygonsModel
-                    clip: true
+                delegate: Rectangle {
+                    width: listViewPoly.contentWidth
+                    height: 30
+                    color: selectionPolyData.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#eee")
 
-                    delegate: Rectangle {
-                        width: headerPolyRow.width
-                        height: 30
-                        color: selectionPolyData.contains(index) ? "#0077cc" : (index % 2 == 0 ? "#fff" : "#eee")
-
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            onClicked: (mouse) => {
-                                if (mouse.button === Qt.RightButton) {
-                                    if (!selectionPolyData.contains(index)) {
-                                        selectionPolyData.clear();
-                                        selectionPolyData.select(index);
-                                        listViewPoly.currentIndex = index;
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                if (!selectionPolyData.contains(index)) {
+                                    selectionPolyData.clear();
+                                    selectionPolyData.select(index);
+                                    listViewPoly.currentIndex = index;
+                                }
+                                polyContextMenu.popup();
+                            } else {
+                                if (mouse.modifiers & Qt.ShiftModifier) {
+                                    // range from the current row, both ends included
+                                    var range = [];
+                                    var first = Math.min(listViewPoly.currentIndex, index);
+                                    var last = Math.max(listViewPoly.currentIndex, index);
+                                    for (var i = first; i <= last; i++) {
+                                        range.push(i);
                                     }
-                                    polyContextMenu.popup();
-                                } else {
-                                    if (mouse.modifiers & Qt.ShiftModifier) {
-                                        // range from the current row, both ends included
-                                        var range = [];
-                                        var first = Math.min(listViewPoly.currentIndex, index);
-                                        var last = Math.max(listViewPoly.currentIndex, index);
-                                        for (var i = first; i <= last; i++) {
-                                            range.push(i);
-                                        }
-                                        selectionPolyData.items = range;
-                                    } else if (mouse.modifiers & Qt.ControlModifier) {
-                                        if (selectionPolyData.contains(index)) {
-                                            var newItems = selectionPolyData.items.filter(i => i !== index);
-                                            selectionPolyData.items = newItems;
-                                        } else {
-                                            selectionPolyData.select(index);
-                                        }
+                                    selectionPolyData.items = range;
+                                } else if (mouse.modifiers & Qt.ControlModifier) {
+                                    if (selectionPolyData.contains(index)) {
+                                        var newItems = selectionPolyData.items.filter(i => i !== index);
+                                        selectionPolyData.items = newItems;
                                     } else {
-                                        selectionPolyData.clear();
                                         selectionPolyData.select(index);
-                                        listViewPoly.currentIndex = index;
                                     }
+                                } else {
+                                    selectionPolyData.clear();
+                                    selectionPolyData.select(index);
+                                    listViewPoly.currentIndex = index;
                                 }
                             }
                         }
+                    }
 
-                        Row {
-                            spacing: 0
-                            anchors.fill: parent
-                            TracksListPolygonsDelegate { width: 50; role: "did"; value: model.did; row: index; selected: selectionPolyData.contains(index); comboModel: allPolygonsModel; onChangeModel: (row, role, value) => { if (row < selectedPolygonsModel.count) { selectedPolygonsModel.setProperty(row, role, value); selectionPolyData.clear(); } } }
-                            TracksListPolygonsDelegate { width: 150; role: "cid"; value: model.cid; row: index; selected: selectionPolyData.contains(index); comboModel: allPolygonsModel; onChangeModel: (row, role, value) => { if (row < selectedPolygonsModel.count) { selectedPolygonsModel.setProperty(row, role, value); selectionPolyData.clear(); } } }
-                            TracksListPolygonsDelegate { width: 150; role: "score"; value: model.score; row: index; selected: selectionPolyData.contains(index); comboModel: allPolygonsModel; onChangeModel: (row, role, value) => { if (row < selectedPolygonsModel.count) { selectedPolygonsModel.setProperty(row, role, value); selectionPolyData.clear(); } } }
-                        }
+                    Row {
+                        spacing: 0
+                        anchors.fill: parent
+                        TracksListPolygonsDelegate { width: 50; role: "did"; value: model.did; row: index; selected: selectionPolyData.contains(index); comboModel: allPolygonsModel; onChangeModel: (row, role, value) => { if (row < selectedPolygonsModel.count) { selectedPolygonsModel.setProperty(row, role, value); selectionPolyData.clear(); } } }
+                        TracksListPolygonsDelegate { width: 150; role: "cid"; value: model.cid; row: index; selected: selectionPolyData.contains(index); comboModel: allPolygonsModel; onChangeModel: (row, role, value) => { if (row < selectedPolygonsModel.count) { selectedPolygonsModel.setProperty(row, role, value); selectionPolyData.clear(); } } }
+                        TracksListPolygonsDelegate { width: 150; role: "score"; value: model.score; row: index; selected: selectionPolyData.contains(index); comboModel: allPolygonsModel; onChangeModel: (row, role, value) => { if (row < selectedPolygonsModel.count) { selectedPolygonsModel.setProperty(row, role, value); selectionPolyData.clear(); } } }
                     }
                 }
             }

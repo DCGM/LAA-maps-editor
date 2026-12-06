@@ -102,6 +102,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             model: files
             clip: true
+            ScrollBar.vertical: ScrollBar {}
 
             delegate: Rectangle {
                 width: selectedFilesTable.width
