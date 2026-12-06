@@ -368,6 +368,7 @@ Item {
                         role: "name"; value: model.name; row: index
                         selected: selection.contains(index)
                         onChangeModel: (row, role, value) => { pModel.setProperty(row, role, value); }
+                        onReverseGeocoding: (row) => { tableView.startReverseGeocoding(row); }
                     }
                     PointsListEditableDelegate {
                         Layout.preferredWidth: 150
