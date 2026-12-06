@@ -25,7 +25,8 @@ Item {
         elide: editableDelegate.elideMode
         text: editableDelegate.value
         color: editableDelegate.textColor
-        visible: !editableDelegate.selected && (editableDelegate.role !== "closed") && (editableDelegate.role !== "color")
+        visible: (!editableDelegate.selected || (editableDelegate.role === "cid"))
+                 && (editableDelegate.role !== "closed") && (editableDelegate.role !== "color")
     }
     Loader { // Initialize text editor lazily to improve performance
         id: loaderEditor
@@ -51,9 +52,6 @@ Item {
                 case "color": // default
                     changeModel(editableDelegate.row, editableDelegate.role, validateColor(loaderEditor.item.text))
                     break;
-                case "cid":
-                    console.log("Cannot change point id"); // neni mozne prepsat pid
-                    break;
                 case "point_count":
                     console.log("Cannot change point count so easy"); // neni mozne prepsat pocet bodu (TODO: editor bodu)
                     break;
@@ -67,7 +65,8 @@ Item {
 
             }
         }
-        sourceComponent: (editableDelegate.role === "closed") ? btn : ( (editableDelegate.role === "color") ? colorRect : (editableDelegate.selected ? editor : null) )
+        sourceComponent: (editableDelegate.role === "closed") ? btn : ( (editableDelegate.role === "color") ? colorRect
+                         : ((editableDelegate.selected && (editableDelegate.role !== "cid")) ? editor : null) )
         Component {
             id: btn
             CheckBox {

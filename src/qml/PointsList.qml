@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import "geom.js" as G
+import "functions.js" as F
 
 Item {
     id: tableView
 
     property variant points
+    property variant tracks
     signal newPoints(variant p);
     signal newPolygon(variant p);
     signal pointSelected(int pid);
@@ -172,6 +175,43 @@ Item {
         pModel.append(item)
     }
 
+    function removeSelectedPoints() {
+        var usedPoints = [];
+        selection.forEach(function(rowIndex) {
+            var item = pModel.get(rowIndex);
+            var categories = (tracks !== undefined) ? F.categoriesUsingPoint(item.pid, tracks) : [];
+            if (categories.length > 0) {
+                usedPoints.push(item.name + ": " + categories.join(", "));
+            }
+        })
+        if (usedPoints.length > 0) {
+            usedPointsDialog.informativeText = usedPoints.join("\n");
+            usedPointsDialog.open();
+            return;
+        }
+
+        var removedCount = 0;
+        var sortedItems = selection.items.slice().sort(function(a, b){return a - b});
+        sortedItems.forEach(function(rowIndex) {
+            var removeIndex = rowIndex - removedCount;
+            pModel.remove(removeIndex, 1);
+            removedCount++
+        })
+        selection.clear();
+
+        pModel.pointsChanged();
+    }
+
+    MessageDialog {
+        id: usedPointsDialog
+        objectName: "usedPointsDialog"
+        //% "Points are used in tracks"
+        title: qsTrId("points-list-used-title")
+        //% "Remove the points from the tracks of these categories first."
+        text: qsTrId("points-list-used-text")
+        buttons: MessageDialog.Ok
+    }
+
     Menu {
         id: contextMenu;
 
@@ -210,19 +250,7 @@ Item {
             //% "Remove points"
             text: qsTrId("points-list-remove-points")
             enabled: (tableView.currentRow !== -1)
-            onTriggered: {
-                var removedCount = 0;
-                var sortedItems = selection.items.slice().sort(function(a, b){return a - b});
-                sortedItems.forEach(function(rowIndex) {
-                    var removeIndex = rowIndex - removedCount;
-                    pModel.remove(removeIndex, 1);
-                    removedCount++
-                })
-                selection.clear();
-
-                pModel.pointsChanged();
-
-            }
+            onTriggered: removeSelectedPoints()
         }
 
         MenuItem {

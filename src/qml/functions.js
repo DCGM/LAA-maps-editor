@@ -53,3 +53,54 @@ function getFlagsByIndex(flag_index, value) {
 }
 
 
+function getPtByPid(pid, points) {
+    for (var i = 0; i < points.length; i++) {
+        var item = points[i];
+        if (item.pid === pid) {
+            return item;
+        }
+    }
+}
+
+// Names of the categories whose track uses the point as a turn point or as the centre of an arc.
+function categoriesUsingPoint(pid, tracks) {
+    var arcTypes = ["arc1", "arc2", "arc3", "arc4"];
+    var names = [];
+    for (var i = 0; i < tracks.length; i++) {
+        var conn = tracks[i].conn;
+        for (var j = 0; j < conn.length; j++) {
+            var c = conn[j];
+            if ((c.pid === pid) || ((arcTypes.indexOf(c.type) !== -1) && (c.ptr === pid))) {
+                names.push(tracks[i].name);
+                break;
+            }
+        }
+    }
+    return names;
+}
+
+// Names of the categories that show the polygon or whose track follows it (connection type "polyline").
+function categoriesUsingPolygon(cid, tracks) {
+    var names = [];
+    for (var i = 0; i < tracks.length; i++) {
+        var used = false;
+        var conn = tracks[i].conn;
+        for (var j = 0; j < conn.length; j++) {
+            if ((conn[j].type === "polyline") && (conn[j].ptr === cid)) {
+                used = true;
+            }
+        }
+        var poly = tracks[i].poly;
+        if (poly !== undefined) {
+            for (var k = 0; k < poly.length; k++) {
+                if (poly[k].cid === cid) {
+                    used = true;
+                }
+            }
+        }
+        if (used) {
+            names.push(tracks[i].name);
+        }
+    }
+    return names;
+}

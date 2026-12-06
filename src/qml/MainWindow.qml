@@ -1319,7 +1319,10 @@ ApplicationWindow {
 
             if (conn.length > 0) { // export first non empty track
                 for (var i = 0; i < conn.length; i++) {
-                    point = getPtByPid(conn[i].pid , points);
+                    point = F.getPtByPid(conn[i].pid , points);
+                    if (point === undefined) {
+                        continue;
+                    }
 
                     str += "<rtept lat=\""+point.lat+"\" lon=\""+point.lon+"\">"
                     str += "<name>"+point.name+"</name>"
@@ -1365,15 +1368,21 @@ ApplicationWindow {
             if (conn.length > 0) {
 
                 str += "\""+F.addSlashes(trk.name)+"\"";
-                point = getPtByPid(conn[0].pid , points);
-                str += ",\"" + F.addSlashes(point.name) + "\""
-
-                for (i = 0; i < conn.length; i++) {
-                    point = getPtByPid(conn[i].pid , points)
+                point = F.getPtByPid(conn[0].pid , points);
+                if (point !== undefined) {
                     str += ",\"" + F.addSlashes(point.name) + "\""
                 }
-                point = getPtByPid(conn[conn.length-1].pid , points);
-                str += ",\"" + F.addSlashes(point.name) + "\""
+
+                for (i = 0; i < conn.length; i++) {
+                    point = F.getPtByPid(conn[i].pid , points)
+                    if (point !== undefined) {
+                        str += ",\"" + F.addSlashes(point.name) + "\""
+                    }
+                }
+                point = F.getPtByPid(conn[conn.length-1].pid , points);
+                if (point !== undefined) {
+                    str += ",\"" + F.addSlashes(point.name) + "\""
+                }
                 str += "\r\n";
 
                 for (i = 0; i < conn.length; i++) {
@@ -1438,7 +1447,10 @@ ApplicationWindow {
                         continue;
                     }
 
-                    var pt = getPtByPid(c.pid, points);
+                    var pt = F.getPtByPid(c.pid, points);
+                    if (pt === undefined) {
+                        continue;
+                    }
 
                     var angle = (c.angle < 0) ? c.computed_angle : c.angle;
 
@@ -1525,16 +1537,6 @@ ApplicationWindow {
     }
 
 
-    function getPtByPid(pid, points) {
-        for (var i = 0; i < points.length; i++) {
-            var item = points[i]
-            if (item.pid === pid) {
-                return item;
-            }
-        }
-    }
-
-
     function storeTrackSettings_with_dir_check(opened_track_filename) {
         var tucekDir = file_reader.dirname_local(opened_track_filename) + "/" + tucekSettingsDIR;
         var tucekFile = "file://" + tucekDir + "/" + tucekSettingsCSV;
@@ -1582,7 +1584,7 @@ ApplicationWindow {
             for (var j = 0; (j < conns.length); j++) {
                 var c = conns[j];
 
-                var pt = getPtByPid(c.pid, points)
+                var pt = F.getPtByPid(c.pid, points)
 
                 //                console.log(JSON.stringify(pt))
                 str += "\"" + ((c.flags < 0) ? trk.default_flags : c.flags ) + "\";";
@@ -1592,7 +1594,7 @@ ApplicationWindow {
                 str += "\"" + ((c.radius < 0) ? trk.default_radius : c.radius) + "\";";
                 str += "\"" + ((c.alt_max < 0) ? trk.default_alt_max : c.alt_max) + "\";";
                 str += "\"" + ((c.alt_min < 0) ? trk.default_alt_min : c.alt_min) + "\";";
-                str += "\"" + F.addSlashes(pt.name) + "\";";
+                str += "\"" + ((pt !== undefined) ? F.addSlashes(pt.name) : "") + "\";";
             }
 
 
@@ -1668,10 +1670,13 @@ ApplicationWindow {
 
             for (var j = 0; j < sections.length; j++) {
                 var section = sections[j];
-                var pt_start = getPtByPid(section.start, points)
-                var pt_end = getPtByPid(section.end, points)
+                var pt_start = F.getPtByPid(section.start, points)
+                var pt_end = F.getPtByPid(section.end, points)
 
-                str += "\"" + section.type + "\";\"" + section.start + "\";\"" + F.addSlashes(pt_start.name) + "\";\"" + section.end + "\";\"" + F.addSlashes(pt_end.name) + "\";"
+                var start_name = (pt_start !== undefined) ? F.addSlashes(pt_start.name) : "";
+                var end_name = (pt_end !== undefined) ? F.addSlashes(pt_end.name) : "";
+                str += "\"" + section.type + "\";\"" + section.start + "\";\"" + start_name + "\";";
+                str += "\"" + section.end + "\";\"" + end_name + "\";"
             }
 
 
@@ -1682,6 +1687,9 @@ ApplicationWindow {
             for (var j = 0; j < poly.length; j++) {
                 var poly_info = poly[j];
                 var poly_data = F.getPolyByCid(poly_info.cid, polys);
+                if (poly_data === undefined) {
+                    continue;
+                }
                 str += "\"" + poly_data.name +"\";"
                 str += "\"" + poly_info.score +"\";"
             }

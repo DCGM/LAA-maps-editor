@@ -52,6 +52,7 @@ ColumnLayout {
         PointsList {
             id: pointsList;
             points: (tracksData !== undefined) ? tracksData.points : undefined;
+            tracks: (tracksData !== undefined) ? tracksData.tracks : undefined;
             pointPidSelectedFromMap: tabView.pointPidSelectedFromMap
             newPointPosition: tabView.newPointPosition;
             mapCenterLat: tabView.mapCenterLat;
@@ -88,6 +89,7 @@ ColumnLayout {
         PolygonList {
             id: polygonList;
             polygons: (tracksData !== undefined) ? tracksData.poly : undefined;
+            tracks: (tracksData !== undefined) ? tracksData.tracks : undefined;
 
             onNewPolygons: {
                 polygonsUpdated(p);
