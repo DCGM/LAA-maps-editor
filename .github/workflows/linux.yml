@@ -5,8 +5,6 @@ jobs:
     # the push run already tests a pull request from a branch of this repository
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-26.04
-    permissions:
-      contents: write  # the coverage job pushes the badge to the badges branch
     strategy:
       fail-fast: false
       matrix:
@@ -71,57 +69,18 @@ jobs:
       uses: test-summary/action@v2
       with:
         paths: build/test-results/junit.xml
-    - name: Screenshots
-      if: always() && matrix.check == 'release' && github.event_name == 'push' && hashFiles('build/screenshots/*.png') != ''
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        # One commit on the ci-screenshots branch holds the latest screenshots of each branch; the summary shows them.
-        mkdir ci-screenshots
-        cd ci-screenshots
-        git init -q
-        git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-        if git fetch -q --depth 1 origin ci-screenshots; then git checkout -q FETCH_HEAD; fi
-        git rm -rq --ignore-unmatch "$GITHUB_REF_NAME"
-        mkdir -p "$GITHUB_REF_NAME"
-        cp ../build/screenshots/*.png "$GITHUB_REF_NAME"/
-        git checkout -q --orphan new-screenshots
-        git add -A
-        git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
-          commit -q -m "Screenshots of ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
-        git push -q -f origin HEAD:ci-screenshots
-        echo "### Screenshots" >> "$GITHUB_STEP_SUMMARY"
-        for png in "$GITHUB_REF_NAME"/*.png; do
-          name=$(basename "$png" .png)
-          url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-screenshots/${png}?v=${GITHUB_SHA::7}"
-          echo "**${name}**<br><img src=\"${url}\" width=\"640\"><br>" >> "$GITHUB_STEP_SUMMARY"
-        done
+    - name: Upload screenshots
+      if: always() && matrix.check == 'release'
+      uses: actions/upload-artifact@v7
+      with:
+        name: screenshots
+        path: build/screenshots/*.png
+        if-no-files-found: ignore
     - name: Coverage report
       if: matrix.check == 'coverage'
       run: |
-        gcovr -r . --filter src/ build --txt coverage.txt --xml coverage.xml --json-summary coverage-summary.json
+        gcovr -r . --filter src/ build --txt coverage.txt --xml coverage.xml
         { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-    - name: Coverage badge
-      if: matrix.check == 'coverage' && github.event_name == 'push'
-        && (github.ref_name == 'master' || github.ref_name == 'editor-next')
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        percent=$(jq '.line_percent | floor' coverage-summary.json)
-        color=red
-        if [ "$percent" -ge 50 ]; then color=yellow; fi
-        if [ "$percent" -ge 80 ]; then color=brightgreen; fi
-        mkdir badges
-        cd badges
-        git init -q
-        git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-        git fetch -q origin badges && git checkout -q badges || git checkout -q --orphan badges
-        echo "{\"schemaVersion\": 1, \"label\": \"coverage\", \"message\": \"${percent}%\", \"color\": \"${color}\"}" \
-          > "coverage-${GITHUB_REF_NAME}.json"
-        git add .
-        git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
-          commit -q -m "coverage ${GITHUB_REF_NAME} ${GITHUB_SHA::7}: ${percent}%" || exit 0
-        git push -q origin badges
     - name: Upload coverage
       if: matrix.check == 'coverage'
       uses: actions/upload-artifact@v7
