@@ -81,5 +81,18 @@ Item {
             compare(conn.speed_min, 80);
             compare(conn.speed_max, 120);
         }
+
+        // Undo keeps the document from before the edit, so an edit must not change it in place.
+        function test_gateEditKeepsOldDocument() {
+            var doc = makeCupData();
+            tracksList.cupData = doc;
+            var model = findTracksModel(tracksList);
+            verify(model !== null, "tracks model not found");
+            newTracksSpy.clear();
+            model.setProperty(0, "angle", 45);
+            verify(newTracksSpy.count > 0);
+            compare(newTracksSpy.signalArguments[newTracksSpy.count - 1][0][0].conn[0].angle, 45);
+            compare(doc.tracks[0].conn[0].angle, -1);
+        }
     }
 }

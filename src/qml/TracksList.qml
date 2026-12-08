@@ -306,9 +306,7 @@ Rectangle {
                 var t = allTracks[i];
 
                 if (categoryChooser.currentIndex === i) {
-                    var new_arr = t;
-                    new_arr.conn = arr
-                    new_tracks_arr.push(new_arr)
+                    new_tracks_arr.push(F.mergeKeys(t, {"conn": arr}))
                 } else {
                     new_tracks_arr.push(t);
                 }
