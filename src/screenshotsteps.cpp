@@ -5,6 +5,10 @@
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
+#include <QKeyEvent>
+#include <QKeySequence>
+#include <QMouseEvent>
+#include <QWheelEvent>
 #include <QIcon>
 #include <QImage>
 #include <QQmlContext>
@@ -87,11 +91,71 @@ void ScreenshotSteps::runNextStep()
         if (!window->grabWindow().save(path)) {
             fail("cannot save " + path);
         }
+    } else if (command == QLatin1String("mouse")) {
+        const QString kind = argument.section(QLatin1Char(' '), 0, 0);
+        const QString positionExpression = argument.section(QLatin1Char(' '), 1);
+        QQmlExpression expression(qmlContext(m_rootObject), m_rootObject, positionExpression);
+        const QVariantList xy = expression.evaluate().toList();
+        if (expression.hasError() || xy.size() != 2) {
+            fail("mouse: bad position: " + positionExpression + " " + expression.error().toString());
+        } else {
+            sendMouse(kind, QPointF(xy.at(0).toDouble(), xy.at(1).toDouble()));
+        }
+    } else if (command == QLatin1String("key")) {
+        const QKeySequence sequence = QKeySequence::fromString(argument);
+        if (sequence.isEmpty()) {
+            fail("key: unknown key: " + argument);
+        } else {
+            const QKeyCombination key = sequence[0];
+            QKeyEvent press(QEvent::KeyPress, key.key(), key.keyboardModifiers());
+            QKeyEvent release(QEvent::KeyRelease, key.key(), key.keyboardModifiers());
+            QCoreApplication::sendEvent(m_window, &press);
+            QCoreApplication::sendEvent(m_window, &release);
+        }
     } else {
         fail("unknown step: " + line);
     }
 
     QTimer::singleShot(delay, this, &ScreenshotSteps::runNextStep);
+}
+
+void ScreenshotSteps::sendMouse(const QString& kind, const QPointF& position)
+{
+    const QPointF global = m_window->mapToGlobal(position);
+    const Qt::MouseButton button = (kind == QLatin1String("rclick")) ? Qt::RightButton : Qt::LeftButton;
+
+    if (kind == QLatin1String("wheelup") || kind == QLatin1String("wheeldown")) {
+        const int delta = (kind == QLatin1String("wheelup")) ? 120 : -120;
+        QWheelEvent wheel(position, global, QPoint(), QPoint(0, delta), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase,
+                          false);
+        QCoreApplication::sendEvent(m_window, &wheel);
+        return;
+    }
+
+    QList<QEvent::Type> events;
+    if (kind == QLatin1String("press")) {
+        events = {QEvent::MouseButtonPress};
+    } else if (kind == QLatin1String("move")) {
+        events = {QEvent::MouseMove};
+    } else if (kind == QLatin1String("release")) {
+        events = {QEvent::MouseButtonRelease};
+    } else if (kind == QLatin1String("click") || kind == QLatin1String("rclick")) {
+        events = {QEvent::MouseButtonPress, QEvent::MouseButtonRelease};
+    } else if (kind == QLatin1String("dclick")) {
+        events = {QEvent::MouseButtonPress, QEvent::MouseButtonRelease, QEvent::MouseButtonPress,
+                  QEvent::MouseButtonDblClick, QEvent::MouseButtonRelease};
+    } else {
+        fail("mouse: unknown kind: " + kind);
+        return;
+    }
+
+    for (QEvent::Type type : events) {
+        // the button that changes, and the buttons held after the event
+        const Qt::MouseButton changed = (type == QEvent::MouseMove) ? Qt::NoButton : button;
+        const Qt::MouseButtons held = (type == QEvent::MouseButtonRelease) ? Qt::NoButton : Qt::MouseButtons(button);
+        QMouseEvent event(type, position, global, changed, held, Qt::NoModifier);
+        QCoreApplication::sendEvent(m_window, &event);
+    }
 }
 
 void ScreenshotSteps::fail(const QString& message)
