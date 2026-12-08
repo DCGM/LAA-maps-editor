@@ -1,0 +1,9 @@
+# Steps for the ui_import_kml test, see src/screenshotsteps.h. A failed js step fails the test.
+# A KML Polygon (LinearRing) is imported as a closed polygon, a LineString as an open one.
+js map.url = ""
+js map.airspaceUrl = ""
+js loadDefaults()
+js importKml("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/edge.kml")
+wait 300
+js var ring = tracks.poly.find((p) => p.name === 'Zone "A"'); if (!ring || ring.closed !== true) throw new Error("ring: " + JSON.stringify(ring))
+js var line = tracks.poly.find((p) => p.name === "Line"); if (!line || line.closed !== false) throw new Error("line: " + JSON.stringify(line))
