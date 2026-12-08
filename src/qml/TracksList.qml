@@ -204,28 +204,34 @@ Rectangle {
 
 
     function setPropertiesFromTrackToDialog(track) {
-        propsDetail.category_name = track.name;
-        propsDetail.tg_max_score = track.tg_max_score
-        propsDetail.tg_tolerance = track.tg_tolerance;
-        propsDetail.tg_penalty = parseFloat(track.tg_penalty);
-        propsDetail.sg_max_score = track.sg_max_score;
-        propsDetail.tp_max_score = track.tp_max_score;
-        propsDetail.marker_max_score = track.marker_max_score;
-        propsDetail.photos_max_score = track.photos_max_score;
-        propsDetail.time_window_size = track.time_window_size;
-        propsDetail.time_window_penalty = track.time_window_penalty;
-        propsDetail.alt_penalty = track.alt_penalty;
-        propsDetail.gyre_penalty = track.gyre_penalty; // penalizace za krouzeni v %
-        propsDetail.oposite_direction_penalty = track.oposite_direction_penalty; // penalizace za protismerny let
-        propsDetail.out_of_sector_penalty = track.out_of_sector_penalty; // body
+        // a missing setting (old or hand-made file) shows as 0
+        function number(value) {
+            var n = parseFloat(value);
+            return isNaN(n) ? 0 : n;
+        }
+
+        propsDetail.category_name = (track.name !== undefined) ? track.name : "";
+        propsDetail.tg_max_score = number(track.tg_max_score);
+        propsDetail.tg_tolerance = number(track.tg_tolerance);
+        propsDetail.tg_penalty = number(track.tg_penalty);
+        propsDetail.sg_max_score = number(track.sg_max_score);
+        propsDetail.tp_max_score = number(track.tp_max_score);
+        propsDetail.marker_max_score = number(track.marker_max_score);
+        propsDetail.photos_max_score = number(track.photos_max_score);
+        propsDetail.time_window_size = number(track.time_window_size);
+        propsDetail.time_window_penalty = number(track.time_window_penalty);
+        propsDetail.alt_penalty = number(track.alt_penalty);
+        propsDetail.gyre_penalty = number(track.gyre_penalty); // circling penalty in %
+        propsDetail.oposite_direction_penalty = number(track.oposite_direction_penalty); // penalty for flying in the opposite direction
+        propsDetail.out_of_sector_penalty = number(track.out_of_sector_penalty); // points
         propsDetail.speed_max_score = (track.speed_max_score !== undefined) ? track.speed_max_score : 200 ;
-        propsDetail.speed_penalty = track.speed_penalty; // nedodrzeni rychlosti, body za km
-        propsDetail.speed_tolerance = track.speed_tolerance
+        propsDetail.speed_penalty = number(track.speed_penalty); // speed not kept, points per km
+        propsDetail.speed_tolerance = number(track.speed_tolerance);
         propsDetail.preparation_time = (track.preparation_time !== undefined) ? track.preparation_time : 0;
-        propsDetail.default_radius = track.default_radius;
-        propsDetail.default_alt_min = track.default_alt_min;
-        propsDetail.default_alt_max = track.default_alt_max;
-        propsDetail.default_flags = parseInt(track.default_flags, 10);
+        propsDetail.default_radius = number(track.default_radius);
+        propsDetail.default_alt_min = number(track.default_alt_min);
+        propsDetail.default_alt_max = number(track.default_alt_max);
+        propsDetail.default_flags = number(track.default_flags);
 
     }
 
