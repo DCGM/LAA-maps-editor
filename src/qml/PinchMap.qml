@@ -1176,6 +1176,11 @@ Rectangle {
 
             property bool __isPanning: false;
             property bool __isDragingPoint: false;
+            // from the mouse to the dragged point, so the point keeps its place under the mouse
+            property real __dragOffsetX: 0;
+            property real __dragOffsetY: 0;
+            // set when the mouse has gone further than a click; a click must not move the point
+            property bool __pointMoved: false;
             property real __lastX: -1;
             property real __lastY: -1;
             property int __firstX: -1;
@@ -1235,7 +1240,7 @@ Rectangle {
 
 
                 pannedManually()
-                __isPanning = __isDragingPoint = false;
+                __isPanning = __isDragingPoint = __pointMoved = false;
 
                 if (showRuler) {
                     ruler.visible = true;
@@ -1255,6 +1260,8 @@ Rectangle {
                                 pointsSelectedIndex = i;
                                 if (distance < 20) { // 20 px
                                     __isDragingPoint = true;
+                                    __dragOffsetX = screen[0] - mouse.x;
+                                    __dragOffsetY = screen[1] - mouse.y;
                                 }
                             }
                         }
@@ -1282,9 +1289,9 @@ Rectangle {
 
                 if (!showRuler) {
 
-                    if ((__isDragingPoint) && (filterCupData === 0)) {
+                    if (__isDragingPoint && __pointMoved && (filterCupData === 0)) {
 
-                        var c = getCoordFromScreenpoint(mouse.x, mouse.y)
+                        var c = getCoordFromScreenpoint(mouse.x + __dragOffsetX, mouse.y + __dragOffsetY)
                         pointsListModel.setProperty(pointsSelectedIndex, "lat", c[0]);
                         pointsListModel.setProperty(pointsSelectedIndex, "lon", c[1]);
 
@@ -1366,8 +1373,11 @@ Rectangle {
                     var dx = mouse.x - __lastX;
                     var dy = mouse.y - __lastY;
 
-                    if (pointsSelectedIndex >= 0) {
-                        var c = getCoordFromScreenpoint(mouse.x, mouse.y)
+                    if (G.euclidDistance(mouse.x, mouse.y, __firstX, __firstY) >= Qt.styleHints.startDragDistance) {
+                        __pointMoved = true;
+                    }
+                    if ((pointsSelectedIndex >= 0) && __pointMoved) {
+                        var c = getCoordFromScreenpoint(mouse.x + __dragOffsetX, mouse.y + __dragOffsetY)
                         var item = pointsListModel.get(pointsSelectedIndex);
                         pointsListModel.setProperty(pointsSelectedIndex, "lat", c[0]);
                         pointsListModel.setProperty(pointsSelectedIndex, "lon", c[1]);
