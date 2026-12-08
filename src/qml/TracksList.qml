@@ -87,44 +87,65 @@ Rectangle {
         cupDataToTables();
     }
 
+    // set by fillModel(): the models must not send the document back as an edit
+    property bool fillingTables: false
+
+    // With the same number of rows, the rows are changed in place, so the table keeps its delegates.
+    function fillModel(model, rows) {
+        fillingTables = true;
+        if (model.count === rows.length) {
+            for (var i = 0; i < rows.length; i++) {
+                model.set(i, rows[i]);
+            }
+        } else {
+            model.clear();
+            for (var j = 0; j < rows.length; j++) {
+                model.append(rows[j]);
+            }
+        }
+        fillingTables = false;
+    }
+
     function cupDataToTables() {
         cupDataChangedWhileHidden = false;
-        // categories.clear() resets the combo box, keep the selected category
+        // a new category list resets the combo box, keep the selected category
         var selectedCategory = categoryChooser.currentIndex;
-        categories.clear();
 
         var tracks = cupData.tracks;
+        var rows = [];
         for (var i = 0; i < tracks.length; i++) {
             var t = tracks[i];
-            categories.append({
-                                  "text" : t.name
-                              })
+            rows.push({
+                          "text" : t.name
+                      })
         }
-
-        pointsModel.clear();
+        fillModel(categories, rows);
 
         var points = cupData.points;
+        rows = [];
         for (var i = 0; i < points.length; i++) {
             var p = points[i];
-            pointsModel.append({
-                                   "pid" : p.pid,
-                                   "text": p.name + " ("+ p.pid+")",
-                                   "name": p.name,
-                                   "lat": p.lat,
-                                   "lon": p.lon,
-                               })
+            rows.push({
+                          "pid" : p.pid,
+                          "text": p.name + " ("+ p.pid+")",
+                          "name": p.name,
+                          "lat": p.lat,
+                          "lon": p.lon,
+                      })
         }
+        fillModel(pointsModel, rows);
 
-        allPolygonsModel.clear();
         var polygons = cupData.poly;
+        rows = [];
         for (var i = 0; i < polygons.length; i++) {
             var p = polygons[i];
-            allPolygonsModel.append({
-                                        "name" : p.name,
-                                        "cid": p.cid,
-                                        "score": (p.score !== undefined) ? p.score : 0
-                                    })
+            rows.push({
+                          "name" : p.name,
+                          "cid": p.cid,
+                          "score": (p.score !== undefined) ? p.score : 0
+                      })
         }
+        fillModel(allPolygonsModel, rows);
 
         // currentIndex may already be the right one, so onCurrentIndexChanged won't fire — force init
         selectedCategory = Math.max(0, Math.min(selectedCategory, tracks.length - 1));
@@ -143,14 +164,13 @@ Rectangle {
         if (cupData === undefined) {
             return;
         }
-        tracksModel.clear();
-
         var track = cupData.tracks[index];
         setPropertiesFromTrackToDialog(track);
         var conns = track.conn;
+        var rows = [];
         for (var i = 0; i < conns.length; i++) {
             var c = conns[i];
-            tracksModel.append({
+            rows.push({
                                    "tid": c.tid,
                                    "pid": c.pid,
                                    "type": c.type,
@@ -167,17 +187,19 @@ Rectangle {
                                })
 
         }
+        fillModel(tracksModel, rows);
 
-        selectedPolygonsModel.clear();
         var polygons = track.poly;
+        rows = [];
         for (var i = 0; i < polygons.length; i++) {
             var p = polygons[i];
-            selectedPolygonsModel.append({
-                                             "did" : p.did,
-                                             "cid": p.cid,
-                                             "score": (p.score !== undefined) ? p.score : 0
-                                         })
+            rows.push({
+                          "did" : p.did,
+                          "cid": p.cid,
+                          "score": (p.score !== undefined) ? p.score : 0
+                      })
         }
+        fillModel(selectedPolygonsModel, rows);
     }
 
 
@@ -272,7 +294,9 @@ Rectangle {
         id: tracksModel;
 
         onDataChanged: {
-            tracksChanged();
+            if (!fillingTables) {
+                tracksChanged();
+            }
         }
 
         function tracksChanged() {
@@ -323,7 +347,9 @@ Rectangle {
         id: selectedPolygonsModel;
 
         onDataChanged: {
-            selectedPolygonsChanged();
+            if (!fillingTables) {
+                selectedPolygonsChanged();
+            }
         }
 
         function selectedPolygonsChanged() {
