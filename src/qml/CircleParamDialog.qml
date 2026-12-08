@@ -17,6 +17,7 @@ ApplicationWindow {
 
     property alias radius: radius_textfield.text
     property alias points: points_number_textfield.text
+    readonly property bool inputValid: radius_textfield.acceptableInput && points_number_textfield.acceptableInput
 
     Grid {
         id: grid
@@ -36,6 +37,7 @@ ApplicationWindow {
         TextField {
             id: radius_textfield
             text: "5556" // 3 nautical miles == 5556 (standard ATZ size)
+            validator: RegularExpressionValidator { regularExpression: /^\d+(\.\d+)?$/ }
         }
 
         Text {
@@ -45,6 +47,7 @@ ApplicationWindow {
         TextField {
             id: points_number_textfield
             text: "25"
+            validator: RegularExpressionValidator { regularExpression: /^[1-9]\d*$/ }
         }
 
     }
@@ -60,6 +63,7 @@ ApplicationWindow {
         Button {
             //% "Ok"
             text: qsTrId("track-statistics-ok")
+            enabled: inputValid
             onClicked: {
                 window.visible = false;
                 accepted();

@@ -18,6 +18,8 @@ ApplicationWindow {
     property alias distance: distance_textfield.text
     property alias angle: angle_textfield.text
     property alias points: points_number_textfield.text
+    readonly property bool inputValid: distance_textfield.acceptableInput && angle_textfield.acceptableInput
+                                       && points_number_textfield.acceptableInput
 
     Grid {
         id: grid
@@ -37,6 +39,7 @@ ApplicationWindow {
         TextField {
             id: distance_textfield
             text: "1000"
+            validator: RegularExpressionValidator { regularExpression: /^\d+(\.\d+)?$/ }
         }
 
         Text {
@@ -45,7 +48,8 @@ ApplicationWindow {
         }
         TextField {
             id: angle_textfield
-            text: "90" // 3 nautical miles == 5556 (standard ATZ size)
+            text: "90"
+            validator: RegularExpressionValidator { regularExpression: /^\d+(\.\d+)?$/ }
         }
 
 
@@ -57,6 +61,7 @@ ApplicationWindow {
         TextField {
             id: points_number_textfield
             text: "10"
+            validator: RegularExpressionValidator { regularExpression: /^[1-9]\d*$/ }
         }
 
     }
@@ -72,6 +77,7 @@ ApplicationWindow {
         Button {
             //% "Ok"
             text: qsTrId("track-statistics-ok")
+            enabled: inputValid
             onClicked: {
                 window.visible = false;
                 accepted();
