@@ -16,6 +16,7 @@
 #include "kmljsonconvertor.h"
 #include "networkaccessmanagerfactory.h"
 #include "screenshotsteps.h"
+#include "worldfileimageprovider.h"
 
 #if RUN_TESTS
 #include <QtQuickTest/quicktest.h>
@@ -202,6 +203,7 @@ int main(int argc, char* argv[])
         "QStandardPathsHomeLocation",
         QStandardPaths::standardLocations(QStandardPaths::HomeLocation)[0]);
 
+    engine.addImageProvider(QStringLiteral("worldfile"), new WorldFileImageProvider());
     engine.load(QUrl(QStringLiteral("qrc:/src/qml/MainWindow.qml")));
 
     QObject* topLevel = engine.rootObjects().value(0);

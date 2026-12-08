@@ -46,6 +46,7 @@ add_executable(editor WIN32
   src/networkaccessmanagerfactory.cpp
   src/main.cpp
   src/screenshotsteps.cpp
+  src/worldfileimageprovider.cpp
   editor.rc
   ${RESOURCES}
   ${TS_FILES}

@@ -47,7 +47,6 @@
         <file>src/qml/parseCup.js</file>
         <file>src/qml/parser_fn.js</file>
 
-        <file>src/qml/components/fragment.fsh</file>
 
         <file>editor_defaults.json</file>
 
