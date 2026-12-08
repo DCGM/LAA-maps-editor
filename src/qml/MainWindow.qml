@@ -1135,7 +1135,7 @@ ApplicationWindow {
                         "name": kmlPolyItem.name,
                         "color": kmlPolyItem.color,
                         "points" : kmlPolyItem.points,
-                        "closed": false,
+                        "closed": (kmlPolyItem.closed === true),
                     }
             newPoly.push(newPolyItem)
 
