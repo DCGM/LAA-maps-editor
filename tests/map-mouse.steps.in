@@ -1,0 +1,27 @@
+# Steps for the ui_map_mouse test, see src/screenshotsteps.h. A failed js step fails the test.
+# Mouse on the map, Points tab: a click next to the selected point must not move it; a drag moves it by the mouse offset.
+size 1280 800
+js map.url = ""
+js map.airspaceUrl = ""
+js loadRecentFile("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")
+js map.setZoomLevel(12)
+js map.setCenterLatLon(tracks.points[0].lat, tracks.points[0].lon)
+js map.pointsSelectedPid = tracks.points[0].pid
+wait 500
+
+# A click 10 px right of the selected point.
+mouse click (function() { var s = map.getScreenpointFromCoord(tracks.points[0].lat, tracks.points[0].lon); var w = map.mapToItem(null, s[0] + 10, s[1]); return [w.x, w.y]; })()
+wait 300
+js var f = JSON.parse(file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")).points[0]; if (tracks.points[0].lat !== f.lat || tracks.points[0].lon !== f.lon) throw new Error("a click moved the point: " + tracks.points[0].lat + " " + tracks.points[0].lon)
+js if (document_changed) throw new Error("a click changed the document")
+
+# A drag that starts 5 px right of the point and moves the mouse by (+55, +40).
+mouse press (function() { var s = map.getScreenpointFromCoord(tracks.points[0].lat, tracks.points[0].lon); var w = map.mapToItem(null, s[0] + 5, s[1]); return [w.x, w.y]; })()
+mouse move (function() { var s = map.getScreenpointFromCoord(tracks.points[0].lat, tracks.points[0].lon); var w = map.mapToItem(null, s[0] + 30, s[1] + 20); return [w.x, w.y]; })()
+wait 100
+js map.objectName = JSON.stringify(map.getScreenpointFromCoord(JSON.parse(file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")).points[0].lat, JSON.parse(file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")).points[0].lon))
+mouse move (function() { var s = JSON.parse(map.objectName); var w = map.mapToItem(null, s[0] + 60, s[1] + 40); return [w.x, w.y]; })()
+mouse release (function() { var s = JSON.parse(map.objectName); var w = map.mapToItem(null, s[0] + 60, s[1] + 40); return [w.x, w.y]; })()
+wait 300
+js var start = JSON.parse(map.objectName); var s = map.getScreenpointFromCoord(tracks.points[0].lat, tracks.points[0].lon); if (Math.abs(s[0] - start[0] - 55) > 1 || Math.abs(s[1] - start[1] - 40) > 1) throw new Error("drag moved the point by " + (s[0] - start[0]) + ", " + (s[1] - start[1]) + " instead of 55, 40")
+js if (!document_changed) throw new Error("a drag did not change the document")
