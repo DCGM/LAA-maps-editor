@@ -103,7 +103,7 @@ ApplicationWindow {
             Action {
                 //% "&Load"
                 text: qsTrId("main-file-menu-load")
-                shortcut: StandardKey.Open;
+                shortcut: "Ctrl+O";
                 onTriggered: {
                     console.log("Load")
                     if (document_changed) {
@@ -162,7 +162,7 @@ ApplicationWindow {
             Action {
                 //% "&Save"
                 text: qsTrId("main-file-menu-save")
-                shortcut: StandardKey.Save;
+                shortcut: "Ctrl+S";
                 onTriggered: {
                     if (opened_track_filename === "") {
                         saveFileDialog.action = function() {};
@@ -186,7 +186,7 @@ ApplicationWindow {
             Action {
                 //% "Save &as..."
                 text: qsTrId("main-file-menu-save-as")
-                shortcut: StandardKey.SaveAs;
+                shortcut: "Ctrl+Shift+S";
                 onTriggered: {
                     saveFileDialog.action = function() {};
                     saveFileDialog.open()
@@ -238,7 +238,7 @@ ApplicationWindow {
                 id: undoAction
                 //% "Undo"
                 text: qsTrId("main-menu-edit-undo")
-                shortcut: StandardKey.Undo
+                shortcut: "Ctrl+Z"
                 enabled: history.canUndo
                 onTriggered: {
                     tracks = history.undo(tracks);
@@ -250,7 +250,7 @@ ApplicationWindow {
                 id: redoAction
                 //% "Redo"
                 text: qsTrId("main-menu-edit-redo")
-                shortcut: StandardKey.Redo
+                shortcut: "Ctrl+Shift+Z"
                 enabled: history.canRedo
                 onTriggered: {
                     tracks = history.redo(tracks);
@@ -276,7 +276,7 @@ ApplicationWindow {
             Action {
                 //% "Zoom in"
                 text: qsTrId("main-menu-edit-zoom-in")
-                shortcut: StandardKey.ZoomIn;
+                shortcut: "Ctrl++";
                 onTriggered: {
                     map.zoomIn();
                 }
@@ -284,7 +284,7 @@ ApplicationWindow {
             Action {
                 //% "Zoom out"
                 text: qsTrId("main-menu-edit-zoom-out")
-                shortcut: StandardKey.ZoomOut;
+                shortcut: "Ctrl+-";
                 onTriggered: {
                     map.zoomOut();
                 }

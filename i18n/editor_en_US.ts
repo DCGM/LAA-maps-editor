@@ -611,6 +611,31 @@ By installing, copying or other use of Software User declares he/she has read th
         <source>Are you sure?</source>
         <translation>Are you sure?</translation>
     </message>
+    <message id="save-error-text">
+        <location filename="../src/qml/MainWindow.qml" line="844"/>
+        <source>Cannot save the file %1. Your changes have not been saved.</source>
+        <translation>Cannot save the file %1. Your changes have not been saved.</translation>
+    </message>
+    <message id="points-list-used-title">
+        <location filename="../src/qml/PointsList.qml" line="222"/>
+        <source>Points are used in tracks</source>
+        <translation>Points are used in tracks</translation>
+    </message>
+    <message id="points-list-used-text">
+        <location filename="../src/qml/PointsList.qml" line="224"/>
+        <source>Remove the points from the tracks of these categories first.</source>
+        <translation>Remove the points from the tracks of these categories first.</translation>
+    </message>
+    <message id="polygon-list-used-title">
+        <location filename="../src/qml/PolygonList.qml" line="114"/>
+        <source>Polygons are used in tracks</source>
+        <translation>Polygons are used in tracks</translation>
+    </message>
+    <message id="polygon-list-used-text">
+        <location filename="../src/qml/PolygonList.qml" line="116"/>
+        <source>Remove the polygons from the tracks of these categories first.</source>
+        <translation>Remove the polygons from the tracks of these categories first.</translation>
+    </message>
     <message id="confirm-usaved-text">
         <location filename="../src/qml/MainWindow.qml" line="723"/>
         <source>Your changes have not been saved.</source>
