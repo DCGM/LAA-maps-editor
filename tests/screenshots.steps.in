@@ -32,9 +32,9 @@ wait 300
 shot 05-clone-dialog
 js cloneDialog.close()
 
-# The Tracks tab: children[0] is the category, children[1] the Preferences button with the dialog in resources[0].
+# The Tracks tab: children[0] is the category, children[1] the Preferences button with the dialog in its resources.
 js cupTextDataTabs.children[1].children[2].children[0].currentIndex = 8
 js cupTextDataTabs.children[1].children[2].children[1].clicked()
 wait 300
 shot 06-preferences
-js cupTextDataTabs.children[1].children[2].children[1].resources[0].close()
+js cupTextDataTabs.children[1].children[2].children[1].resources.find((r) => r.preparation_time !== undefined).close()
