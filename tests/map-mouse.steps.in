@@ -25,3 +25,40 @@ mouse release (function() { var s = JSON.parse(map.objectName); var w = map.mapT
 wait 300
 js var start = JSON.parse(map.objectName); var s = map.getScreenpointFromCoord(tracks.points[0].lat, tracks.points[0].lon); if (Math.abs(s[0] - start[0] - 55) > 1 || Math.abs(s[1] - start[1] - 40) > 1) throw new Error("drag moved the point by " + (s[0] - start[0]) + ", " + (s[1] - start[1]) + " instead of 55, 40")
 js if (!document_changed) throw new Error("a drag did not change the document")
+
+# The ruler: a right click turns it on and off; measuring does not change the document or move the map.
+js map.setCenterLatLon(49.5, 16.5)
+js document_changed = false
+wait 300
+js map.objectName = String(map.longitude)
+mouse rclick (function() { var w = map.mapToItem(null, map.width / 2, map.height / 2); return [w.x, w.y]; })()
+js if (!map.showRuler) throw new Error("right click did not turn the ruler on")
+mouse press (function() { var w = map.mapToItem(null, map.width / 2, map.height / 2); return [w.x, w.y]; })()
+mouse move (function() { var w = map.mapToItem(null, map.width / 2 + 100, map.height / 2); return [w.x, w.y]; })()
+mouse release (function() { var w = map.mapToItem(null, map.width / 2 + 100, map.height / 2); return [w.x, w.y]; })()
+mouse rclick (function() { var w = map.mapToItem(null, map.width / 2, map.height / 2); return [w.x, w.y]; })()
+js if (map.showRuler) throw new Error("right click did not turn the ruler off")
+js if (map.longitude !== parseFloat(map.objectName) || document_changed) throw new Error("the ruler moved the map or changed the document")
+
+# Pan: a drag of 100 px to the left moves the map 100 px east (at zoom 12: 360 / 2^12 / 256 * 100 degrees).
+js map.objectName = String(map.longitude)
+mouse press (function() { var w = map.mapToItem(null, map.width / 2, map.height / 2); return [w.x, w.y]; })()
+mouse move (function() { var w = map.mapToItem(null, map.width / 2 - 50, map.height / 2); return [w.x, w.y]; })()
+mouse move (function() { var w = map.mapToItem(null, map.width / 2 - 100, map.height / 2); return [w.x, w.y]; })()
+mouse release (function() { var w = map.mapToItem(null, map.width / 2 - 100, map.height / 2); return [w.x, w.y]; })()
+wait 300
+js var expected = parseFloat(map.objectName) + 360 / 4096 / 256 * 100; if (Math.abs(map.longitude - expected) > 1e-6) throw new Error("pan: longitude " + map.longitude + " instead of " + expected)
+js if (document_changed) throw new Error("pan changed the document")
+
+# Wheel up zooms in by one level around the mouse.
+mouse wheelup (function() { var w = map.mapToItem(null, map.width / 2, map.height / 2); return [w.x, w.y]; })()
+wait 300
+js if (map.zoomLevel !== 13) throw new Error("wheel: zoom " + map.zoomLevel)
+
+# A double click near a point selects it and changes nothing.
+js map.setCenterLatLon(tracks.points[3].lat, tracks.points[3].lon)
+wait 300
+mouse dclick (function() { var s = map.getScreenpointFromCoord(tracks.points[3].lat, tracks.points[3].lon); var w = map.mapToItem(null, s[0] + 3, s[1] + 3); return [w.x, w.y]; })()
+wait 300
+js if (map.pointsSelectedPid !== tracks.points[3].pid) throw new Error("double click selected " + map.pointsSelectedPid)
+js if (document_changed) throw new Error("double click changed the document")
