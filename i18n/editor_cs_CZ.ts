@@ -459,6 +459,16 @@ By installing, copying or other use of Software User declares he/she has read th
         <oldsource>Edit</oldsource>
         <translation>&amp;Úpravy</translation>
     </message>
+    <message id="main-menu-edit-undo">
+        <location filename="../src/qml/MainWindow.qml" line="239"/>
+        <source>Undo</source>
+        <translation>Zpět</translation>
+    </message>
+    <message id="main-menu-edit-redo">
+        <location filename="../src/qml/MainWindow.qml" line="250"/>
+        <source>Redo</source>
+        <translation>Znovu</translation>
+    </message>
     <message id="main-menu-edit-clone">
         <location filename="../src/qml/MainWindow.qml" line="210"/>
         <source>Clone</source>

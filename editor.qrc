@@ -36,6 +36,7 @@
         <file>src/qml/AboutDialog.qml</file>
         <file>src/qml/TracksList.qml</file>
         <file>src/qml/MainWindow.qml</file>
+        <file>src/qml/DocumentHistory.qml</file>
         <file>src/qml/TracksListTableDelegate.qml</file>
         <file>src/qml/PolygonList.qml</file>
         <file>src/qml/tst_functions.qml</file>

@@ -1,0 +1,41 @@
+# Steps for the ui_undo test, see src/screenshotsteps.h. A failed js step fails the test.
+# Two edits are undone and redone; loading a file clears the history.
+js map.url = ""
+js map.airspaceUrl = ""
+js loadRecentFile("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")
+wait 300
+js if (undoAction.enabled || redoAction.enabled) throw new Error("history not empty after load")
+
+# Edit 1: rename the first point. Edit 2: remove the last gate of the first category.
+js var p = JSON.parse(JSON.stringify(tracks.points)); p[0].name = "UNDO-TEST"; cupTextDataTabs.pointsUpdated(p)
+wait 300
+js var t = JSON.parse(JSON.stringify(tracks.tracks)); t[0].conn.pop(); cupTextDataTabs.tracksUpdated(t)
+wait 300
+js if (tracks.points[0].name !== "UNDO-TEST" || tracks.tracks[0].conn.length !== 18) throw new Error("edits not applied: " + tracks.tracks[0].conn.length)
+js if (!document_changed || !undoAction.enabled || redoAction.enabled) throw new Error("wrong state after edits")
+
+js undoAction.trigger()
+wait 300
+js if (tracks.points[0].name !== "UNDO-TEST" || tracks.tracks[0].conn.length !== 19) throw new Error("first undo: " + tracks.tracks[0].conn.length)
+js undoAction.trigger()
+wait 300
+js if (tracks.points[0].name === "UNDO-TEST" || tracks.tracks[0].conn.length !== 19) throw new Error("second undo")
+js if (undoAction.enabled || !redoAction.enabled) throw new Error("wrong state after undo")
+
+js redoAction.trigger()
+wait 300
+js redoAction.trigger()
+wait 300
+js if (tracks.points[0].name !== "UNDO-TEST" || tracks.tracks[0].conn.length !== 18) throw new Error("redo")
+js if (!undoAction.enabled || redoAction.enabled) throw new Error("wrong state after redo")
+
+# A new edit after an undo drops the redo steps.
+js undoAction.trigger()
+wait 300
+js var p = JSON.parse(JSON.stringify(tracks.points)); p[1].name = "UNDO-TEST-2"; cupTextDataTabs.pointsUpdated(p)
+wait 300
+js if (redoAction.enabled) throw new Error("redo after a new edit")
+
+js loadRecentFile("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")
+wait 300
+js if (undoAction.enabled || redoAction.enabled) throw new Error("history not cleared by load")

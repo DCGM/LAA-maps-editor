@@ -100,6 +100,12 @@ set_tests_properties(ui_recent_invalid PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-recent;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-recent/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-recent/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/recent-invalid.steps"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 
+configure_file(tests/undo.steps.in undo.steps @ONLY)
+add_test(NAME ui_undo COMMAND editor)
+set_tests_properties(ui_undo PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-undo;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-undo/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-undo/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/undo.steps"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
+
 add_executable(tst_filereader
   tests/tst_filereader.cpp
   src/filereader.cpp

@@ -29,6 +29,18 @@ ApplicationWindow {
         }
     }
 
+    // Every edit of the document goes through here, so it can be undone.
+    function setTracks(newTracks) {
+        history.record(tracks);
+        tracks = newTracks;
+        document_changed = true;
+        map.requestUpdate()
+    }
+
+    DocumentHistory {
+        id: history
+    }
+
     property string opened_track_filename: "";
     property bool document_changed: false;
     property string tucekSettingsDIR: "results"
@@ -222,6 +234,30 @@ ApplicationWindow {
         Menu {
             //% "&Edit"
             title: qsTrId("main-edit-menu")
+            Action {
+                id: undoAction
+                //% "Undo"
+                text: qsTrId("main-menu-edit-undo")
+                shortcut: StandardKey.Undo
+                enabled: history.canUndo
+                onTriggered: {
+                    tracks = history.undo(tracks);
+                    document_changed = true;
+                    map.requestUpdate()
+                }
+            }
+            Action {
+                id: redoAction
+                //% "Redo"
+                text: qsTrId("main-menu-edit-redo")
+                shortcut: StandardKey.Redo
+                enabled: history.canRedo
+                onTriggered: {
+                    tracks = history.redo(tracks);
+                    document_changed = true;
+                    map.requestUpdate()
+                }
+            }
             Action {
                 //% "Clone"
                 text: qsTrId("main-menu-edit-clone")
@@ -599,9 +635,7 @@ ApplicationWindow {
                     "poly" : tracks.poly,
 
                 }
-                tracks = tmp;
-                document_changed = true;
-                map.requestUpdate()
+                setTracks(tmp);
             }
             onPolygonsUpdated: (p) => {
                 var tmp = {
@@ -610,9 +644,7 @@ ApplicationWindow {
                     "poly" : p,
 
                 }
-                tracks = tmp;
-                document_changed = true;
-                map.requestUpdate()
+                setTracks(tmp);
 
             }
 
@@ -623,11 +655,7 @@ ApplicationWindow {
                     "poly" : tracks.poly,
 
                 }
-                tracks = tmp;
-
-//                console.log(JSON.stringify(tracks))
-                document_changed = true;
-                map.requestUpdate()
+                setTracks(tmp);
 
             }
 
@@ -717,6 +745,7 @@ ApplicationWindow {
             document_changed = false;
             opened_track_filename = selectedFile;
             tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(selectedFile)))
+            history.clear();
             map.requestUpdate()
             recentlyOpenedFiles.tryAppend(String(selectedFile))
         }
@@ -892,10 +921,7 @@ ApplicationWindow {
                 "poly" : tracks.poly,
 
             }
-            tracks = tmp;
-            document_changed = true;
-
-            map.requestUpdate()
+            setTracks(tmp);
 
         }
 
@@ -995,6 +1021,7 @@ ApplicationWindow {
             return;
         }
         tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(selected_default)))
+        history.clear();
 
         map.requestUpdate()
 
@@ -1020,6 +1047,7 @@ ApplicationWindow {
         document_changed = false;
         opened_track_filename = file;
         tracks = loaded;
+        history.clear();
         map.requestUpdate()
     }
 
@@ -1057,9 +1085,7 @@ ApplicationWindow {
             "poly" : tracks.poly,
 
         }
-        tracks = tmp;
-        document_changed = true;
-        map.requestUpdate()
+        setTracks(tmp);
 
     }
 
@@ -1120,9 +1146,7 @@ ApplicationWindow {
             "poly" : newPoly,
             "tracks": tracks.tracks,
         }
-        tracks = tmp;
-        document_changed = true;
-        map.requestUpdate()
+        setTracks(tmp);
 
     }
 
@@ -1183,9 +1207,7 @@ ApplicationWindow {
             "poly" : newPoly,
             "tracks": tracks.tracks,
         }
-        tracks = tmp;
-        document_changed = true;
-        map.requestUpdate()
+        setTracks(tmp);
 
 
 
@@ -1545,9 +1567,7 @@ ApplicationWindow {
             "poly" : newArr,
 
         }
-        tracks = tmp;
-        document_changed = true;
-        map.requestUpdate()
+        setTracks(tmp);
 
 
     }
