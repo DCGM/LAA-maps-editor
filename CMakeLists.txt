@@ -110,7 +110,7 @@ set_tests_properties(ui_map_mouse PROPERTIES
 configure_file(tests/import-kml.steps.in import-kml.steps @ONLY)
 add_test(NAME ui_import_kml COMMAND editor)
 set_tests_properties(ui_import_kml PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-import-kml;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-import-kml/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-import-kml/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/import-kml.steps"
+    ENVIRONMENT "QT_LOGGING_RULES=*.debug=true;QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-import-kml;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-import-kml/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-import-kml/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/import-kml.steps"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 
 configure_file(tests/undo.steps.in undo.steps @ONLY)
