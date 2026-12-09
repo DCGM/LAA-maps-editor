@@ -1,5 +1,6 @@
 # Steps for the ui_import_kml test, see src/screenshotsteps.h. A failed js step fails the test.
 # A KML Polygon (LinearRing) is imported as a closed polygon, a LineString as an open one.
+# Runs with all debug output on: logging at exit (after main() returns) crashed the editor.
 js map.url = ""
 js map.airspaceUrl = ""
 js loadDefaults()
