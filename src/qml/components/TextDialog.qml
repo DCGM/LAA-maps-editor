@@ -24,7 +24,7 @@ Dialog {
             id: textField;
             width: parent.width;
             onAccepted: {
-                dialog.click(StandardButton.Ok);
+                dialog.accept();
             }
         }
     }
