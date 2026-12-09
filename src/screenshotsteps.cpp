@@ -5,12 +5,11 @@
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QImage>
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QMouseEvent>
-#include <QWheelEvent>
-#include <QIcon>
-#include <QImage>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlError>
@@ -18,6 +17,7 @@
 #include <QQuickWindow>
 #include <QTextStream>
 #include <QTimer>
+#include <QWheelEvent>
 
 ScreenshotSteps::ScreenshotSteps(QQuickWindow* window, QObject* rootObject, const QString& outputDir)
     : QObject(window)
@@ -127,23 +127,23 @@ void ScreenshotSteps::sendMouse(const QString& kind, const QPointF& position)
     if (kind == QLatin1String("wheelup") || kind == QLatin1String("wheeldown")) {
         const int delta = (kind == QLatin1String("wheelup")) ? 120 : -120;
         QWheelEvent wheel(position, global, QPoint(), QPoint(0, delta), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase,
-                          false);
+            false);
         QCoreApplication::sendEvent(m_window, &wheel);
         return;
     }
 
     QList<QEvent::Type> events;
     if (kind == QLatin1String("press")) {
-        events = {QEvent::MouseButtonPress};
+        events = { QEvent::MouseButtonPress };
     } else if (kind == QLatin1String("move")) {
-        events = {QEvent::MouseMove};
+        events = { QEvent::MouseMove };
     } else if (kind == QLatin1String("release")) {
-        events = {QEvent::MouseButtonRelease};
+        events = { QEvent::MouseButtonRelease };
     } else if (kind == QLatin1String("click") || kind == QLatin1String("rclick")) {
-        events = {QEvent::MouseButtonPress, QEvent::MouseButtonRelease};
+        events = { QEvent::MouseButtonPress, QEvent::MouseButtonRelease };
     } else if (kind == QLatin1String("dclick")) {
-        events = {QEvent::MouseButtonPress, QEvent::MouseButtonRelease, QEvent::MouseButtonPress,
-                  QEvent::MouseButtonDblClick, QEvent::MouseButtonRelease};
+        events = { QEvent::MouseButtonPress, QEvent::MouseButtonRelease, QEvent::MouseButtonPress,
+            QEvent::MouseButtonDblClick, QEvent::MouseButtonRelease };
     } else {
         fail("mouse: unknown kind: " + kind);
         return;
