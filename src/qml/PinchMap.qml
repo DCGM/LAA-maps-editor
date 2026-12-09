@@ -330,16 +330,24 @@ Rectangle {
         }
 
         var points = trackModel.points
-        pointsListModel.clear();
+        // same count: change the rows in place, so the Waypoint delegates are kept (a rebuild per edit was slow)
+        var sameCount = (pointsListModel.count === points.length);
+        if (!sameCount) {
+            pointsListModel.clear();
+        }
         for (var i = 0; i < points.length; i++) {
             var p = points[i];
-            pointsListModel.append({
-                                       "lat" : parseFloat(p.lat),
-                                       "lon" : parseFloat(p.lon),
-                                       "pid" : p.pid,
-                                       "name": p.name
-                                   })
-
+            var row = {
+                "lat" : parseFloat(p.lat),
+                "lon" : parseFloat(p.lon),
+                "pid" : p.pid,
+                "name": p.name
+            };
+            if (sameCount) {
+                pointsListModel.set(i, row);
+            } else {
+                pointsListModel.append(row);
+            }
         }
     }
 
