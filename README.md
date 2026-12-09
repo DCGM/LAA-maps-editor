@@ -11,7 +11,9 @@ Translate with [Transifex](https://explore.transifex.com/dcgm/laa-maps-editor/) 
 
 ## Documentation
 
-The documentation currently consists of youtube tutorials
+* [User guide](docs/user-guide.md)
+
+Video tutorials (older version):
 
 * [English](https://www.youtube.com/watch?v=TZaBztunyz8&list=PLiYNqAc3ASPypZ2GrPKNAxaCRBkP3FXtl)
 * [Czech](https://www.youtube.com/watch?v=h3TNF4oj7sI&list=PLiYNqAc3ASPzsGdlEkPKGLEHutjCugcvc)
