@@ -47,7 +47,8 @@ To lay the official competition map over the base map:
 
 ## Create points
 
-On the **Points** tab, right-click the table for these actions:
+On the **Points** tab, right-click the table for these actions. They work with the row you right-click, or with all
+selected rows if it is one of them:
 
 | Action | What it does |
 |---|---|

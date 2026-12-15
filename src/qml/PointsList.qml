@@ -135,18 +135,12 @@ Item {
                     try {
                         var response = JSON.parse(http.responseText)
 
-                        if (response.address === undefined) {
+                        var name = (response.address !== undefined) ? F.placeName(response.address) : undefined;
+                        if (name === undefined) {
+                            console.warn("no place name in \"" + http.responseText + "\"")
                             return;
                         }
-                        if (response.address.city !== undefined) {
-                            pModel.setProperty(row, "name", response.address.city);
-                        } else if (response.address.town !== undefined) {
-                            pModel.setProperty(row, "name", response.address.town);
-                        } else if (response.address.hamlet !== undefined) {
-                            pModel.setProperty(row, "name", response.address.hamlet);
-                        } else if (response.address.village !== undefined) {
-                            pModel.setProperty(row, "name", response.address.village);
-                        }
+                        pModel.setProperty(row, "name", name);
                         selection.deselect(0, pModel.count-1);
                         selection.select(row)
                         listView.currentIndex = row;
@@ -166,7 +160,14 @@ Item {
         acceptedButtons: Qt.RightButton
         anchors.fill: parent
         propagateComposedEvents: true
-        onClicked: {
+        onClicked: (mouse) => {
+            var position = mapToItem(listView.contentItem, mouse.x, mouse.y);
+            var row = listView.indexAt(position.x, position.y);
+            if (row !== -1 && !selection.contains(row)) {
+                selection.clear();
+                selection.select(row);
+                listView.currentIndex = row;
+            }
             contextMenu.popup();
         }
     }
