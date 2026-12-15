@@ -12,10 +12,9 @@ BuildRequires:  git
 BuildRequires:  desktop-file-utils
 BuildRequires:  cmake
 
-BuildRequires: qt5-qtbase-devel
-BuildRequires: qt5-qtquickcontrols
-BuildRequires: qt5-linguist
-BuildRequires: qt5-qtdeclarative-devel
+BuildRequires: qt6-qtbase-devel
+BuildRequires: qt6-linguist
+BuildRequires: qt6-qtdeclarative-devel
 
 
 %description
