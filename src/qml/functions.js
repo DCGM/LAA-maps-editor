@@ -218,3 +218,14 @@ function categoriesUsingPolygon(cid, tracks) {
     }
     return names;
 }
+
+// Place name in the "address" of a Nominatim answer, undefined if there is none.
+function placeName(address) {
+    var keys = ["city", "town", "hamlet", "village", "municipality", "suburb", "administrative"];
+    for (var i = 0; i < keys.length; i++) {
+        if (address[keys[i]] !== undefined) {
+            return address[keys[i]];
+        }
+    }
+    return undefined;
+}

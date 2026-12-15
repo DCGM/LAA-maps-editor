@@ -38,6 +38,24 @@ Item {
             compare(pointSelectedSpy.signalArguments[0][0], 7);
         }
 
+        // The context menu works with the row under the mouse, a selection of more rows stays.
+        function test_rightClickSelectsRow() {
+            pointsList.points = [{"pid": 1, "name": "TP1", "lat": 49.0, "lon": 16.0},
+                                 {"pid": 2, "name": "TP2", "lat": 49.1, "lon": 16.1},
+                                 {"pid": 3, "name": "TP3", "lat": 49.2, "lon": 16.2}];
+            var headerHeight = 30;
+            var rowHeight = 30;
+            pointsList.selection.clear();
+            pointsList.selection.select(0);
+            mouseClick(pointsList, 100, headerHeight + 1.5 * rowHeight, Qt.RightButton);
+            compare(pointsList.selection.items, [1]);
+            keyClick(Qt.Key_Escape);
+            pointsList.selection.items = [1, 2];
+            mouseClick(pointsList, 100, headerHeight + 1.5 * rowHeight, Qt.RightButton);
+            compare(pointsList.selection.items, [1, 2]);
+            keyClick(Qt.Key_Escape);
+        }
+
         function test_pointMovedOnMapChangesPointsOnce() {
             pointsList.points = [
                 {"pid": 1, "name": "TP1", "lat": 49.0, "lon": 16.0},

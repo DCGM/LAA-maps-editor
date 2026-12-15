@@ -87,6 +87,13 @@ Item {
             compare(F.categoriesUsingPolygon(9, tracks), []);
         }
 
+        function test_placeName() {
+            compare(F.placeName({"village": "Kotvrdovice", "district": "okres Blansko"}), "Kotvrdovice");
+            compare(F.placeName({"village": "Třebětín", "town": "Letovice"}), "Letovice");
+            compare(F.placeName({"administrative": "Konice", "district": "okres Prostějov"}), "Konice");
+            compare(F.placeName({"country": "Česko"}), undefined);
+        }
+
         function test_basename() {
             var refIn = "/home/jmlich/untitled6/tst_quicktest.qml";
             var refOut = "tst_quicktest";
