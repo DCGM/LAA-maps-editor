@@ -1,0 +1,12 @@
+# Steps for the ui_text_dialog test, see src/screenshotsteps.h. A failed js step fails the test.
+# Enter in the text field of a TextDialog accepts the dialog.
+js map.url = ""
+js map.airspaceUrl = ""
+js mapurl_dialog.open()
+wait 300
+js mapurl_dialog.text = "https://example.invalid/%(zoom)d/%(x)d/%(y)d.png"
+js mapurl_dialog.contentItem.children[1].forceActiveFocus()
+key Return
+wait 300
+js if (mapurl_dialog.visible) throw new Error("the dialog is still open")
+js if (map.url !== "https://example.invalid/%(zoom)d/%(x)d/%(y)d.png") throw new Error("the URL was not accepted: " + map.url)
