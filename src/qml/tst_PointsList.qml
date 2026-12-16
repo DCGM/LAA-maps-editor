@@ -38,6 +38,19 @@ Item {
             compare(pointSelectedSpy.signalArguments[0][0], 7);
         }
 
+        // The row of the point is visible at once, the list does not scroll to it for seconds.
+        function test_selectFromMapShowsRow() {
+            var points = [];
+            for (var i = 1; i <= 200; i++) {
+                points.push({"pid": i, "name": "TP" + i, "lat": 49.0, "lon": 16.0});
+            }
+            pointsList.points = points;
+            pointsList.pointPidSelectedFromMap = 200;
+            var list = findChild(pointsList, "pointsListView");
+            var y = list.currentItem.mapToItem(list, 0, 0).y;
+            verify(y >= 0 && y + list.currentItem.height <= list.height, "row at " + y);
+        }
+
         // The context menu works with the row under the mouse, a selection of more rows stays.
         function test_rightClickSelectsRow() {
             pointsList.points = [{"pid": 1, "name": "TP1", "lat": 49.0, "lon": 16.0},

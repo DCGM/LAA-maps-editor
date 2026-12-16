@@ -58,6 +58,7 @@ Item {
                 selection.clear();
                 selection.select(i);
                 listView.currentIndex = i;
+                listView.positionViewAtIndex(i, ListView.Contain);
             }
         }
     }
@@ -342,6 +343,7 @@ Item {
 
     ListView {
         id: listView
+        objectName: "pointsListView"
         anchors.fill: parent
         model: pModel
         clip: true
