@@ -7,6 +7,7 @@ import "parser_fn.js" as Parser
 import "functions.js" as F
 import "geom.js" as G
 import "trackcalc.js" as T
+import "changelog.js" as ChangeLog
 import "./components"
 
 ApplicationWindow {
@@ -29,8 +30,16 @@ ApplicationWindow {
         }
     }
 
+    // Writes to editor.log what the user did.
+    function logChanges(action, before, after) {
+        ChangeLog.changes(before, after).forEach(function(line) {
+            console.log(action + ": " + line);
+        });
+    }
+
     // Every edit of the document goes through here, so it can be undone.
     function setTracks(newTracks) {
+        logChanges("Edit", tracks, newTracks);
         history.record(tracks);
         tracks = newTracks;
         document_changed = true;
@@ -171,6 +180,7 @@ ApplicationWindow {
                     }
 
                     console.log("writting " + opened_track_filename)
+                    console.log("Save " + opened_track_filename);
                     if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
                         saveErrorDialog.fileName = opened_track_filename;
                         saveErrorDialog.open();
@@ -241,7 +251,9 @@ ApplicationWindow {
                 shortcut: "Ctrl+Z"
                 enabled: history.canUndo
                 onTriggered: {
+                    var before = tracks;
                     tracks = history.undo(tracks);
+                    logChanges("Undo", before, tracks);
                     document_changed = true;
                     map.requestUpdate()
                 }
@@ -253,7 +265,9 @@ ApplicationWindow {
                 shortcut: "Ctrl+Shift+Z"
                 enabled: history.canRedo
                 onTriggered: {
+                    var before = tracks;
                     tracks = history.redo(tracks);
+                    logChanges("Redo", before, tracks);
                     document_changed = true;
                     map.requestUpdate()
                 }
@@ -744,6 +758,7 @@ ApplicationWindow {
         onAccepted: {
             document_changed = false;
             opened_track_filename = selectedFile;
+            console.log("Open " + selectedFile);
             tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(selectedFile)))
             history.clear();
             map.requestUpdate()
@@ -772,6 +787,7 @@ ApplicationWindow {
 
 
             console.log("writting " + opened_track_filename)
+            console.log("Save " + opened_track_filename);
             if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
                 saveErrorDialog.fileName = opened_track_filename;
                 saveErrorDialog.open();
@@ -808,6 +824,7 @@ ApplicationWindow {
                 return;
             }
             console.log("writting " + opened_track_filename)
+            console.log("Save " + opened_track_filename);
             if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
                 saveErrorDialog.fileName = opened_track_filename;
                 saveErrorDialog.open();
@@ -1046,6 +1063,7 @@ ApplicationWindow {
         }
         document_changed = false;
         opened_track_filename = file;
+        console.log("Open " + file);
         tracks = loaded;
         history.clear();
         map.requestUpdate()
