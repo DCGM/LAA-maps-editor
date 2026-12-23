@@ -109,6 +109,14 @@ set_tests_properties(ui_recent_invalid PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-recent;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-recent/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-recent/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/recent-invalid.steps"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 
+# File > Export in each format; KML, GPX and CUP are imported back.
+configure_file(tests/exports.steps.in exports.steps @ONLY)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/exports)
+add_test(NAME ui_exports COMMAND editor)
+set_tests_properties(ui_exports PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-exports;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-exports/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-exports/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/exports.steps"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;Binding loop")
+
 configure_file(tests/text-dialog.steps.in text-dialog.steps @ONLY)
 add_test(NAME ui_text_dialog COMMAND editor)
 set_tests_properties(ui_text_dialog PROPERTIES
