@@ -1,3 +1,4 @@
+#include <QBuffer>
 #include <QtTest>
 
 #include "igc.h"
@@ -56,6 +57,40 @@ private slots:
         IgcFile igc;
         QVERIFY(igc.load(QFINDTESTDATA(file)));
         QCOMPARE(igc.rowCount(), 0);
+    }
+
+    void badHeaderKeepsFixes_data()
+    {
+        QTest::addColumn<QByteArray>("from");
+        QTest::addColumn<QByteArray>("to");
+        QTest::addColumn<QDate>("date");
+        QTest::newRow("date with a name") << QByteArray("HFDTE230526") << QByteArray("HFDTEDATE:230526,01")
+                                          << QDate(2026, 5, 23);
+        QTest::newRow("unknown date") << QByteArray("HFDTE230526") << QByteArray("HSDTEUnknown") << QDate();
+        QTest::newRow("bad altimeter setting") << QByteArray("HFDTE230526")
+                                               << QByteArray("HFDTE230526\nHFATSALTIMETERSETTING:abc") << QDate(2026, 5, 23);
+        QTest::newRow("datum without a code") << QByteArray("HFDTM100GPSDATUM:WGS84") << QByteArray("HFDTMGPSDATUM:WGS84")
+                                              << QDate(2026, 5, 23);
+    }
+
+    void badHeaderKeepsFixes()
+    {
+        QFETCH(QByteArray, from);
+        QFETCH(QByteArray, to);
+        QFETCH(QDate, date);
+
+        QFile file(QFINDTESTDATA("data/green-logger.igc"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QByteArray content = file.readAll();
+        QVERIFY(content.contains(from));
+        content.replace(from, to);
+        QBuffer buffer(&content);
+        QVERIFY(buffer.open(QIODevice::ReadOnly));
+
+        IgcFile igc;
+        QVERIFY(igc.load(&buffer));
+        QCOMPARE(igc.date(), date);
+        QCOMPARE(fixes(igc).size(), 8);
     }
 
     void missingFile()
