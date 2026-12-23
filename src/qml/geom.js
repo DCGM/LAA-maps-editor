@@ -78,9 +78,11 @@ function getLat(lat, settings) {
     if (settings.coordinateFormat === "D") {
         return c + " " + l.toFixed(5) + "°"
     } else if (settings.coordinateFormat === "DM") {
-        var mxt = (l - Math.floor(l)) * 60
-        var s = (mxt - Math.floor(mxt))
-        return ("00" + Math.floor(l)).slice(-2) + ("00"+Math.floor(mxt)).slice(-2)+ "." + ("000" + s.toFixed(3)*1000).slice(-3) + c
+        // rounded to 0.001 minute first, so 59.9996' becomes 00.000' of the next degree
+        var thousandths = Math.round(l * 60000)
+        var d = Math.floor(thousandths / 60000)
+        var m = Math.floor(thousandths / 1000) % 60
+        return ("00" + d).slice(-2) + ("00" + m).slice(-2) + "." + ("000" + (thousandths % 1000)).slice(-3) + c
     } else if (settings.coordinateFormat === "DMS") {
         var mxt = (l - Math.floor(l)) * 60
         var s = (mxt - Math.floor(mxt)) * 60
@@ -99,9 +101,10 @@ function getLon(lon, settings) {
     if (settings.coordinateFormat === "D") {
         return c + " " + l.toFixed(5) + "°"
     } else if (settings.coordinateFormat === "DM") {
-        var mxt = (l - Math.floor(l)) * 60
-        var s = (mxt - Math.floor(mxt))
-        return ("000" + Math.floor(l)).slice(-3) + ("00"+Math.floor(mxt)).slice(-2)+ "." + ("000" + s.toFixed(3)*1000).slice(-3) + c
+        var thousandths = Math.round(l * 60000)
+        var d = Math.floor(thousandths / 60000)
+        var m = Math.floor(thousandths / 1000) % 60
+        return ("000" + d).slice(-3) + ("00" + m).slice(-2) + "." + ("000" + (thousandths % 1000)).slice(-3) + c
     } else if (settings.coordinateFormat === "DMS") {
         var mxt = (l - Math.floor(l)) * 60
         var s = (mxt - Math.floor(mxt)) * 60
