@@ -1,0 +1,109 @@
+# Steps for the ui_file_menu test, see src/screenshotsteps.h.
+# File menu: New, Load, Recently opened, Save, Save as, and the question about unsaved changes.
+# The menu items are found by their index; each step checks the text first.
+js map.url = ""
+js map.airspaceUrl = ""
+js file_reader.remove_if_exists("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json")
+js file_reader.remove_if_exists("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/results/tucek-settings.csv")
+js file_reader.remove_if_exists("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/copy.json")
+js file_reader.write("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json", file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json"))
+
+# At the start: the defaults, no file name, nothing changed.
+expect opened_track_filename === "" && !document_changed && tracks.tracks.length > 0
+expect mainWindow.title === qsTrId("main-window-title") + " "
+
+# Load: the file dialog gives the file. The dialog of the platform is closed; accepted() stands for a click on Open.
+expect menuBar.menuAt(0).actionAt(1).text === qsTrId("main-file-menu-load")
+js menuBar.menuAt(0).actionAt(1).trigger()
+waitfor loadFileDialog.visible
+js loadFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json"
+js loadFileDialog.close()
+js loadFileDialog.accepted()
+waitfor tracks.points.length === 21
+expect opened_track_filename === "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json"
+expect !document_changed && !undoAction.enabled
+expect recentlyOpenedFiles.get(recentlyOpenedFiles.count - 1).file === "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json"
+expect mainWindow.title === qsTrId("main-window-title") + " - track"
+
+# An edit marks the document as changed.
+js var p = JSON.parse(JSON.stringify(tracks.points)); p[0].name = "FILE-MENU-TEST"; cupTextDataTabs.pointsUpdated(p)
+waitfor document_changed
+expect mainWindow.title === qsTrId("main-window-title") + " - track*"
+
+# Save writes the document, and results/tucek-settings.csv when the results folder exists.
+expect menuBar.menuAt(0).actionAt(3).text === qsTrId("main-file-menu-save")
+js menuBar.menuAt(0).actionAt(3).trigger()
+waitfor !document_changed
+expect JSON.parse(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json")).points[0].name === "FILE-MENU-TEST"
+expect JSON.stringify(JSON.parse(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json"))) === JSON.stringify(tracks)
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/results/tucek-settings.csv")) === String(file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026-tucek-settings.csv"))
+expect mainWindow.title === qsTrId("main-window-title") + " - track"
+
+# Save as: the new name becomes the opened file and goes to the recently opened files.
+expect menuBar.menuAt(0).actionAt(4).text === qsTrId("main-file-menu-save-as")
+js menuBar.menuAt(0).actionAt(4).trigger()
+waitfor saveFileDialog.visible
+js saveFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/copy.json"
+js saveFileDialog.close()
+js saveFileDialog.accepted()
+waitfor opened_track_filename === "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/copy.json"
+expect JSON.stringify(JSON.parse(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/copy.json"))) === JSON.stringify(tracks)
+expect recentlyOpenedFiles.get(recentlyOpenedFiles.count - 1).file === "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/copy.json"
+expect !document_changed
+
+# A failed save keeps the changes as unsaved and shows an error.
+js var p = JSON.parse(JSON.stringify(tracks.points)); p[0].name = "NOT-SAVED"; cupTextDataTabs.pointsUpdated(p)
+js opened_track_filename = "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/missing-folder/track.json"
+js menuBar.menuAt(0).actionAt(3).trigger()
+waitfor saveErrorDialog.visible
+expect document_changed
+js saveErrorDialog.close()
+waitfor !saveErrorDialog.visible
+
+# New with unsaved changes asks first. Cancel keeps the document.
+expect menuBar.menuAt(0).actionAt(0).text === qsTrId("main-file-menu-new")
+js menuBar.menuAt(0).actionAt(0).trigger()
+waitfor confirmUnsavedDialog.opened
+js confirmUnsavedDialog.reject()
+waitfor !confirmUnsavedDialog.visible
+expect document_changed && tracks.points[0].name === "NOT-SAVED"
+
+# Discard loads the defaults.
+js menuBar.menuAt(0).actionAt(0).trigger()
+waitfor confirmUnsavedDialog.opened
+js confirmUnsavedDialog.discarded()
+js confirmUnsavedDialog.close()
+waitfor !confirmUnsavedDialog.visible
+expect opened_track_filename === "" && !document_changed && !undoAction.enabled
+expect JSON.stringify(tracks) === JSON.stringify(JSON.parse(file_reader.read("qrc:/editor_defaults.json")))
+
+# Recently opened: the menu item loads the file.
+js recentlyOpenedFiles.tryAppend("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json")
+js recentFilesMenu.actionAt(recentlyOpenedFiles.count - 1).trigger()
+waitfor opened_track_filename === "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/track.json"
+expect tracks.points[0].name === "FILE-MENU-TEST" && !document_changed
+
+# Save in the question, for a new document: the Save as dialog opens, then the action runs (here: New).
+js menuBar.menuAt(0).actionAt(0).trigger()
+waitfor opened_track_filename === ""
+js var t = JSON.parse(JSON.stringify(tracks.tracks)); t[0].name = "SAVED-BY-QUESTION"; cupTextDataTabs.tracksUpdated(t)
+js menuBar.menuAt(0).actionAt(0).trigger()
+waitfor confirmUnsavedDialog.opened
+js confirmUnsavedDialog.accept()
+waitfor saveFileDialog.visible
+js file_reader.remove_if_exists("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/question.json")
+js saveFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/question.json"
+js saveFileDialog.close()
+js saveFileDialog.accepted()
+waitfor opened_track_filename === "" && !document_changed
+expect JSON.parse(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/file-menu/question.json")).tracks[0].name === "SAVED-BY-QUESTION"
+expect tracks.tracks[0].name !== "SAVED-BY-QUESTION"
+
+# Exit with unsaved changes asks first.
+js var t = JSON.parse(JSON.stringify(tracks.tracks)); t[0].name = "EXIT"; cupTextDataTabs.tracksUpdated(t)
+expect menuBar.menuAt(0).actionAt(8).text === qsTrId("main-file-menu-exit")
+js menuBar.menuAt(0).actionAt(8).trigger()
+waitfor confirmUnsavedDialog.opened
+js confirmUnsavedDialog.reject()
+waitfor !confirmUnsavedDialog.visible
+expect document_changed
