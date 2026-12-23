@@ -102,6 +102,7 @@ bool IgcFile::load(QIODevice* dev, QStringConverter::Encoding codec)
 {
 
     clear();
+    beginResetModel();
 
     file = dev;
     previousRecord = '\0';
@@ -109,6 +110,7 @@ bool IgcFile::load(QIODevice* dev, QStringConverter::Encoding codec)
     activeCodec = codec;
 
     if (!loadOneRecord()) {
+        endResetModel();
         clear();
         return false;
     }
@@ -121,12 +123,14 @@ bool IgcFile::load(QIODevice* dev, QStringConverter::Encoding codec)
 
     while (!file->atEnd()) {
         if (!loadOneRecord()) {
+            endResetModel();
             clear();
             return false;
         }
     }
 
     std::sort(eventList.begin(), eventList.end(), eventLessThan);
+    endResetModel();
 
     emit eventsChanged();
 
@@ -147,11 +151,13 @@ void IgcFile::clear()
     gliderType_ = QString();
     pilot_ = QString();
 
+    beginResetModel();
     foreach (IgcEvent const* ev, eventList) {
         delete ev;
     }
 
     eventList.clear();
+    endResetModel();
     emit eventsChanged();
 }
 
