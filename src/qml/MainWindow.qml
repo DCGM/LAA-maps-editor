@@ -756,13 +756,9 @@ ApplicationWindow {
             "Laa Editor data file (*.json)"
         ]
         onAccepted: {
-            document_changed = false;
-            opened_track_filename = selectedFile;
-            console.log("Open " + selectedFile);
-            tracks = JSON.parse(file_reader.read(Qt.resolvedUrl(selectedFile)))
-            history.clear();
-            map.requestUpdate()
-            recentlyOpenedFiles.tryAppend(String(selectedFile))
+            if (loadRecentFile(String(selectedFile))) {
+                recentlyOpenedFiles.tryAppend(String(selectedFile))
+            }
         }
     }
 
@@ -1064,6 +1060,7 @@ ApplicationWindow {
     }
 
     // A file that cannot be read or parsed is removed from the recently opened files; the document stays as it is.
+    // Returns false then.
     function loadRecentFile(file) {
         var loaded;
         try {
@@ -1078,7 +1075,7 @@ ApplicationWindow {
             config.set("recentFiles", recentlyOpenedFiles.jsonGet())
             loadErrorDialog.fileName = file;
             loadErrorDialog.open();
-            return;
+            return false;
         }
         document_changed = false;
         opened_track_filename = file;
@@ -1086,6 +1083,7 @@ ApplicationWindow {
         tracks = loaded;
         history.clear();
         map.requestUpdate()
+        return true;
     }
 
     function importCup(filename) {

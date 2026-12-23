@@ -202,7 +202,8 @@ gates, the polygons, and the category settings from them.
 - The log is in `editor.log`: on Linux in `~/.local/share/Brno University of Technology/LAA Maps Editor/`, on
   Windows in the folder you start the editor from. It lists the files you opened and saved, and each change of the
   document. Attach it to a bug report.
-- A recent file that can't be opened is removed from **File > Recently opened**.
+- A file that can't be opened shows an error; the document stays as it is. A recent file that can't be opened is
+  removed from **File > Recently opened**.
 - If the map stays empty, choose another map in the **Map** menu, or **Local** without internet.
 
 ## Video tutorials (older version)
