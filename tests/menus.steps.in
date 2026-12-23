@@ -1,0 +1,117 @@
+# Steps for the ui_menus test, see src/screenshotsteps.h.
+# Edit, Map and Help menus and their shortcuts. The menu items are found by their index; each step checks the text.
+# No step may load map tiles from the network: an online map is switched back to None in the same step.
+size 1280 800
+js map.url = ""
+js map.airspaceUrl = ""
+js loadRecentFile("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")
+
+# Edit > Zoom to points: every point is on the map.
+expect menuBar.menuAt(1).actionAt(3).text === qsTrId("main-menu-edit-zoom-to-points")
+js map.setZoomLevel(16)
+js menuBar.menuAt(1).actionAt(3).trigger()
+waitfor tracks.points.every(function(p) { var s = map.getScreenpointFromCoord(p.lat, p.lon); return s[0] >= 0 && s[1] >= 0 && s[0] <= map.width && s[1] <= map.height; })
+expect map.zoomLevel < 16
+
+# Edit > Zoom in and Zoom out, and their shortcuts.
+expect menuBar.menuAt(1).actionAt(4).text === qsTrId("main-menu-edit-zoom-in") && menuBar.menuAt(1).actionAt(5).text === qsTrId("main-menu-edit-zoom-out")
+js map.setZoomLevel(10)
+js menuBar.menuAt(1).actionAt(4).trigger()
+waitfor map.zoomLevel === 11
+js menuBar.menuAt(1).actionAt(5).trigger()
+waitfor map.zoomLevel === 10
+key Ctrl++
+waitfor map.zoomLevel === 11
+key Ctrl+-
+waitfor map.zoomLevel === 10
+js map.setZoomLevel(16)
+key Ctrl+0
+waitfor map.zoomLevel < 16
+
+# Edit > Show track always (Ctrl+T): the track of the category is drawn also on the Points tab.
+js cupTextDataTabs.currentIndex = 0
+expect menuBar.menuAt(1).actionAt(6).text === qsTrId("main-menu-edit-show-track-always")
+waitfor map.polygonCache.length === 0
+js menuBar.menuAt(1).actionAt(6).trigger()
+waitfor map.showTrackAnyway && map.polygonCache.length > 0
+key Ctrl+T
+waitfor !map.showTrackAnyway && map.polygonCache.length === 0
+
+# Edit > Ruler and Automatically snap to center switch the map.
+expect menuBar.menuAt(1).actionAt(7).text === qsTrId("main-menu-edit-ruler")
+js menuBar.menuAt(1).actionAt(7).trigger()
+waitfor map.showRuler
+js menuBar.menuAt(1).actionAt(7).trigger()
+waitfor !map.showRuler
+expect menuBar.menuAt(1).actionAt(8).text === qsTrId("main-menu-edit-autocenter") && map.autocenter
+js menuBar.menuAt(1).actionAt(8).trigger()
+waitfor !map.autocenter
+js menuBar.menuAt(1).actionAt(8).trigger()
+waitfor map.autocenter
+
+# Edit > Clone opens its dialog.
+expect menuBar.menuAt(1).actionAt(2).text === qsTrId("main-menu-edit-clone")
+js menuBar.menuAt(1).actionAt(2).trigger()
+waitfor cloneDialog.visible
+js cloneDialog.close()
+waitfor !cloneDialog.visible
+# The offscreen platform does not give the focus back to the main window, as a desktop does.
+js mainWindow.requestActivate()
+waitfor mainWindow.active
+
+# Undo and Redo with the shortcuts.
+js var t = JSON.parse(JSON.stringify(tracks.tracks)); t[0].name = "MENUS"; cupTextDataTabs.tracksUpdated(t)
+key Ctrl+Z
+waitfor tracks.tracks[0].name === "A-RAL1"
+key Ctrl+Shift+Z
+waitfor tracks.tracks[0].name === "MENUS"
+
+# Map menu: each map sets its tile URL. None (Ctrl+1) clears it.
+expect menuBar.menuAt(2).actionAt(0).text === qsTrId("main-map-menu-none")
+expect (function() { var m = menuBar.menuAt(2); m.actionAt(2).trigger(); var u = map.url; m.actionAt(0).trigger(); return m.actionAt(2).text === qsTrId("main-map-menu-osm") && u === "https://tile.openstreetmap.org/%(zoom)d/%(x)d/%(y)d.png"; })()
+expect (function() { var m = menuBar.menuAt(2); m.actionAt(3).trigger(); var u = map.url; m.actionAt(0).trigger(); return m.actionAt(3).text === qsTrId("main-map-menu-google-roadmap") && u.indexOf("lyrs=m") > 0; })()
+expect (function() { var m = menuBar.menuAt(2); m.actionAt(4).trigger(); var u = map.url; m.actionAt(0).trigger(); return m.actionAt(4).text === qsTrId("main-map-menu-google-terrain") && u.indexOf("lyrs=t,r") > 0; })()
+expect (function() { var m = menuBar.menuAt(2); m.actionAt(5).trigger(); var u = map.url; m.actionAt(0).trigger(); return m.actionAt(5).text === qsTrId("main-map-menu-google-satellite") && u.indexOf("lyrs=s&") > 0; })()
+expect (function() { var m = menuBar.menuAt(2); m.actionAt(6).trigger(); var u = map.url; m.actionAt(0).trigger(); return m.actionAt(6).text === qsTrId("main-map-menu-google-hybrid-tile-layer") && u.indexOf("lyrs=s,h") > 0; })()
+expect map.url === "" && menuBar.menuAt(2).actionAt(0).checked
+# Local without a Maps folder: no map.
+expect menuBar.menuAt(2).actionAt(1).text === qsTrId("main-map-menu-local")
+js menuBar.menuAt(2).actionAt(1).trigger()
+expect map.url === "" && menuBar.menuAt(2).actionAt(1).checked
+key Ctrl+1
+waitfor menuBar.menuAt(2).actionAt(0).checked
+# Custom tile layer asks for the URL (see ui_text_dialog).
+expect menuBar.menuAt(2).actionAt(7).text === qsTrId("main-map-menu-custom-tile-layer")
+js menuBar.menuAt(2).actionAt(7).trigger()
+waitfor mapurl_dialog.opened
+js mapurl_dialog.close()
+waitfor !mapurl_dialog.visible
+js map.url = ""
+# Airspace: online and off.
+expect (function() { var m = menuBar.menuAt(2); m.actionAt(10).trigger(); var u = map.airspaceUrl; var v = map.mapAirspaceVisible; m.actionAt(9).trigger(); return m.actionAt(10).text === qsTrId("main-map-menu-airspace-prosoar") && u.indexOf("skylines.aero") > 0 && v; })()
+expect menuBar.menuAt(2).actionAt(9).text === qsTrId("main-map-menu-airspace-off") && map.airspaceUrl === "" && !map.mapAirspaceVisible
+
+# Show gfw image without images and File > Load GFW open the GFW dialog; Cancel unchecks the menu item.
+expect menuBar.menuAt(2).actionAt(12).text === qsTrId("main-map-menu-gfw")
+js menuBar.menuAt(2).actionAt(12).trigger()
+waitfor gfwDialog.visible && loadGfwMenuItem.checked
+js gfwDialog.canceled()
+js gfwDialog.close()
+waitfor !gfwDialog.visible && !loadGfwMenuItem.checked
+expect menuBar.menuAt(0).actionAt(5).text === qsTrId("main-file-menu-load-gfw")
+js menuBar.menuAt(0).actionAt(5).trigger()
+waitfor gfwDialog.visible && loadGfwMenuItem.checked
+js gfwDialog.close()
+waitfor !gfwDialog.visible
+
+# Help > About (F1).
+expect menuBar.menuAt(3).actionAt(0).text === qsTrId("main-help-menu-about")
+js menuBar.menuAt(3).actionAt(0).trigger()
+waitfor aboutDialog.visible
+js aboutDialog.close()
+waitfor !aboutDialog.visible
+js mainWindow.requestActivate()
+waitfor mainWindow.active
+key F1
+waitfor aboutDialog.visible
+js aboutDialog.close()
