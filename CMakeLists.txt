@@ -139,6 +139,13 @@ set_tests_properties(ui_overwrite PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-overwrite;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-overwrite/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-overwrite/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/overwrite.steps;EDITOR_SCREENSHOT_DIR=${CMAKE_CURRENT_BINARY_DIR}/screenshots-overwrite"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;Binding loop")
 
+# Edit, Map and Help menus and their shortcuts.
+configure_file(tests/menus.steps.in menus.steps @ONLY)
+add_test(NAME ui_menus COMMAND editor)
+set_tests_properties(ui_menus PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-menus;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-menus/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-menus/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/menus.steps"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;Binding loop")
+
 add_executable(tst_filereader
   tests/tst_filereader.cpp
   src/filereader.cpp
