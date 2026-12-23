@@ -649,6 +649,16 @@ By installing, copying or other use of Software User declares he/she has read th
         <source>The file %1 already exists. Do you want to replace it?</source>
         <translation>Soubor %1 už existuje. Chcete ho nahradit?</translation>
     </message>
+    <message id="import-igc-open-error-text">
+        <location filename="../src/qml/MainWindow.qml" line="1578"/>
+        <source>Cannot open the file %1. Nothing was imported.</source>
+        <translation>Soubor %1 nelze otevřít. Nic nebylo importováno.</translation>
+    </message>
+    <message id="import-igc-no-fixes-text">
+        <location filename="../src/qml/MainWindow.qml" line="1597"/>
+        <source>The file %1 has no valid GPS fixes. Nothing was imported.</source>
+        <translation>Soubor %1 nemá žádné platné GPS záznamy. Nic nebylo importováno.</translation>
+    </message>
     <message id="load-error-text">
         <location filename="../src/qml/MainWindow.qml" line="805"/>
         <source>Cannot open the file %1. It has been removed from the recently opened files.</source>

@@ -10,6 +10,13 @@ expect tracks.poly[0].closed === false
 # The Polygons tab shows it: a polygon without "closed" gave its table no Closed column.
 js cupTextDataTabs.currentIndex = 1
 expect tracks.poly[0].name === "green-logger"
-# A file that cannot be opened must not import the fixes of the file before it again.
+# A file that cannot be opened: an error, nothing imported (also not the fixes of the file before it).
 js importIgc("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/does-not-exist.igc")
-expect tracks.poly.length === 2 && tracks.poly[1].points.length === 0
+expect tracks.poly.length === 1
+expect importErrorDialog.visible && importErrorDialog.text.indexOf("does-not-exist.igc") !== -1
+js importErrorDialog.close()
+# A file without valid fixes: an error, nothing imported.
+js importIgc("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/no-fixes.igc")
+expect tracks.poly.length === 1
+expect importErrorDialog.visible && importErrorDialog.text.indexOf("no-fixes.igc") !== -1
+js importErrorDialog.close()
