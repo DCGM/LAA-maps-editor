@@ -1,0 +1,53 @@
+# Steps for the ui_imports test, see src/screenshotsteps.h.
+# File > Import adds the points and polygons of a CUP, GPX, KML or IGC file to the document; the file extension
+# chooses the format. Each import is one step of Undo.
+js map.url = ""
+js map.airspaceUrl = ""
+js loadRecentFile("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")
+js map.objectName = JSON.stringify(tracks)
+
+expect menuBar.menuAt(0).actionAt(6).text === qsTrId("main-file-menu-import")
+js menuBar.menuAt(0).actionAt(6).trigger()
+waitfor importFileDialog.visible
+js importFileDialog.close()
+
+# CUP: names with a comma and a quote, south and west coordinates; new pids after the highest one (42).
+js importFileDialog.selectedFile = "file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/waypoints.cup"
+js importFileDialog.accepted()
+waitfor tracks.points.length === 24
+expect JSON.stringify(tracks.points.slice(21).map((p) => [p.pid, p.name])) === JSON.stringify([[43, "Kostel, Drnovice"], [44, "South West"], [45, 'Quote "Q"']])
+expect Math.abs(tracks.points[21].lat - (49 + 28.282 / 60)) < 1e-9 && Math.abs(tracks.points[21].lon - (16 + 32.806 / 60)) < 1e-9
+expect Math.abs(tracks.points[22].lat + (52 + 7.407 / 60)) < 1e-9 && Math.abs(tracks.points[22].lon + (1 + 14.074 / 60)) < 1e-9
+expect document_changed && undoAction.enabled
+
+# GPX: waypoints become points, a track an open polygon.
+js importFileDialog.selectedFile = "file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/edge.gpx"
+js importFileDialog.accepted()
+waitfor tracks.points.length === 26
+expect tracks.points[24].name === 'TP1 "Mill" \\ Bačov' && tracks.points[24].pid === 46 && tracks.points[25].lat === -52.1234567
+expect tracks.poly.length === 2 && tracks.poly[1].name === 'Track "1"' && tracks.poly[1].cid === 3 && tracks.poly[1].points.length === 2 && tracks.poly[1].closed === false
+
+# KML, with an upper case extension.
+js file_reader.write("file://@CMAKE_CURRENT_BINARY_DIR@/imports/EDGE.KML", file_reader.read("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/edge.kml"))
+js importFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/imports/EDGE.KML"
+js importFileDialog.accepted()
+waitfor tracks.points.length === 28
+expect tracks.poly.length === 4 && tracks.poly[2].closed === true && tracks.poly[3].closed === false
+
+# IGC: the valid fixes of the flight become a polygon named after the file.
+js importFileDialog.selectedFile = "file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/green-logger.igc"
+js importFileDialog.accepted()
+waitfor tracks.poly.length === 5
+expect tracks.poly[4].name === "green-logger" && tracks.poly[4].points.length === 8 && tracks.poly[4].cid === 6
+expect Math.abs(tracks.poly[4].points[0].lat - (49 + 21.787 / 60)) < 1e-9 && Math.abs(tracks.poly[4].points[0].lon - (16 + 47.247 / 60)) < 1e-9
+expect tracks.points.length === 28
+
+# Another extension: nothing happens.
+expect history.undoSteps.length === 4
+js importFileDialog.selectedFile = "file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json"
+js importFileDialog.accepted()
+expect history.undoSteps.length === 4 && tracks.points.length === 28 && tracks.poly.length === 5
+
+# Four undo steps give the loaded document back; the tracks are not changed by an import.
+js undoAction.trigger(); undoAction.trigger(); undoAction.trigger(); undoAction.trigger()
+expect JSON.stringify(tracks) === map.objectName && !undoAction.enabled

@@ -120,6 +120,14 @@ set_tests_properties(ui_map_mouse PROPERTIES
     ENVIRONMENT "QT_LOGGING_RULES=editor.paint.debug=false;QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-map-mouse;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-map-mouse/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-map-mouse/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/map-mouse.steps"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;canvas-onPaint;Update requested")
 
+# File > Import of CUP, GPX, KML and IGC files, and Undo of each import.
+configure_file(tests/imports.steps.in imports.steps @ONLY)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/imports)
+add_test(NAME ui_imports COMMAND editor)
+set_tests_properties(ui_imports PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-imports;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-imports/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-imports/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/imports.steps"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;Binding loop")
+
 configure_file(tests/import-kml.steps.in import-kml.steps @ONLY)
 add_test(NAME ui_import_kml COMMAND editor)
 set_tests_properties(ui_import_kml PROPERTIES
