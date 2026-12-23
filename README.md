@@ -195,6 +195,7 @@ gates, the polygons, and the category settings from them.
 | `Ctrl++` / `Ctrl+-` | Zoom in / out |
 | `Ctrl+T` | Show track always |
 | `Ctrl+1` / `Ctrl+2` | Map: none / local |
+| `Up` / `Down` | In a table, after a click on a row: select the previous / next row |
 
 ## Problems
 

@@ -622,6 +622,19 @@ Rectangle {
                     }
                 }
 
+                // Up and Down select the previous or the next row, as a click without Shift or Ctrl
+                function selectRowByKey(row) {
+                    if (row < 0 || row >= count) {
+                        return;
+                    }
+                    selectionData.clear();
+                    selectionData.select(row);
+                    currentIndex = row;
+                    positionViewAtIndex(row, ListView.Contain);
+                }
+                Keys.onUpPressed: selectRowByKey(currentIndex - 1)
+                Keys.onDownPressed: selectRowByKey(currentIndex + 1)
+
                 delegate: Rectangle {
                     width: listView.contentWidth
                     height: 30
@@ -639,6 +652,7 @@ Rectangle {
                                 }
                                 tracksContextMenu.popup();
                             } else {
+                                listView.forceActiveFocus();
                                 if (mouse.modifiers & Qt.ShiftModifier) {
                                     // range from the current row, both ends included
                                     var range = [];
@@ -1184,6 +1198,19 @@ Rectangle {
                     }
                 }
 
+                // Up and Down select the previous or the next row, as a click without Shift or Ctrl
+                function selectRowByKey(row) {
+                    if (row < 0 || row >= count) {
+                        return;
+                    }
+                    selectionPolyData.clear();
+                    selectionPolyData.select(row);
+                    currentIndex = row;
+                    positionViewAtIndex(row, ListView.Contain);
+                }
+                Keys.onUpPressed: selectRowByKey(currentIndex - 1)
+                Keys.onDownPressed: selectRowByKey(currentIndex + 1)
+
                 delegate: Rectangle {
                     width: listViewPoly.contentWidth
                     height: 30
@@ -1201,6 +1228,7 @@ Rectangle {
                                 }
                                 polyContextMenu.popup();
                             } else {
+                                listViewPoly.forceActiveFocus();
                                 if (mouse.modifiers & Qt.ShiftModifier) {
                                     // range from the current row, both ends included
                                     var range = [];

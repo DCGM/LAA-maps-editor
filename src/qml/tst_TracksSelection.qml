@@ -72,6 +72,20 @@ Item {
             failOnWarning(/Binding loop detected/)
         }
 
+        // After a click on a gate, Up and Down select the previous or the next gate.
+        function test_arrowKeys() {
+            tracksList.cupData = makeCupData();
+            var table = findGateTable(tracksList);
+            waitForRendering(table);
+            mouseClick(table, 25, 45);
+            compare(table.currentRow, 0);
+            keyClick(Qt.Key_Down);
+            compare(table.currentRow, 1);
+            compare(table.selection.items, [1]);
+            keyClick(Qt.Key_Up);
+            compare(table.selection.items, [0]);
+        }
+
         // Turn point on with the context menu: the menu must still let the user turn it off.
         function test_flagCanBeTurnedOffAgain() {
             tracksList.cupData = makeCupData();
