@@ -1,0 +1,6 @@
+name,code,country,lat,lon,elev,style,rwdir,rwlen,freq,desc
+"Kostel, Drnovice",KD,CZ,4928.282N,01632.806E,350.0m,1,,,,"Church"
+"South West",SW,,5207.407S,00114.074W,0m,1,,,,""
+"Quote ""Q""",Q,,4900.500N,01600.250E,0m,1,,,,
+-----Related Tasks-----
+"Task","Kostel, Drnovice","South West"
