@@ -202,10 +202,10 @@ Item {
                 switch (cell.role) {
                 case "angle": // default
                     var num = parseFloat(value);
-                    if (isNaN(num)) {
+                    if (isNaN(num) || num === -1) {
                         changeModel(cell.row, cell.role, -1)
                     } else {
-                        num = (num + 90) % 360
+                        num = (((num + 90) % 360) + 360) % 360
                         changeModel(cell.row, cell.role, num)
                     }
                     break;
