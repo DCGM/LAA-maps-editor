@@ -639,6 +639,16 @@ By installing, copying or other use of Software User declares he/she has read th
         <source>Your changes have not been saved.</source>
         <translation>Změny nebyly uloženy.</translation>
     </message>
+    <message id="confirm-overwrite-title">
+        <location filename="../src/qml/MainWindow.qml" line="852"/>
+        <source>Replace the file?</source>
+        <translation>Nahradit soubor?</translation>
+    </message>
+    <message id="confirm-overwrite-text">
+        <location filename="../src/qml/MainWindow.qml" line="861"/>
+        <source>The file %1 already exists. Do you want to replace it?</source>
+        <translation>Soubor %1 už existuje. Chcete ho nahradit?</translation>
+    </message>
     <message id="load-error-text">
         <location filename="../src/qml/MainWindow.qml" line="805"/>
         <source>Cannot open the file %1. It has been removed from the recently opened files.</source>

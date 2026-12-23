@@ -1,0 +1,48 @@
+# Steps for the ui_overwrite test, see src/screenshotsteps.h. A failed js step fails the test.
+size 1280 800
+# A name typed without an extension gets one after the file dialog; the editor asks before it replaces that file.
+js file_reader.write("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.kml", "old")
+js exportFileDialog.selectedNameFilter.index = 0
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track"
+js exportFileDialog.accepted()
+wait 300
+js if (!confirmOverwriteDialog.visible) throw new Error("export: no question before track.kml is replaced")
+shot overwrite-question
+js confirmOverwriteDialog.reject()
+wait 300
+js if (String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.kml")) !== "old") throw new Error("export: track.kml was replaced after No")
+js exportFileDialog.accepted()
+wait 300
+js confirmOverwriteDialog.accept()
+wait 300
+js if (!String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.kml")).startsWith("<?xml")) throw new Error("export: track.kml was not replaced after Yes")
+# The file dialog itself asked about a name with the extension: no second question.
+js file_reader.write("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.kml", "old")
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.kml"
+js exportFileDialog.accepted()
+wait 300
+js if (confirmOverwriteDialog.visible) throw new Error("export: a second question for track.kml")
+js if (!String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.kml")).startsWith("<?xml")) throw new Error("export: track.kml was not written")
+# Save as. Without defaultSuffix, as in the platform dialogs that do not apply it.
+js saveFileDialog.defaultSuffix = ""
+js file_reader.write("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.json", "old")
+js saveFileDialog.action = function() {}
+js saveFileDialog.selectedNameFilter.index = 0
+js saveFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track"
+js saveFileDialog.accepted()
+wait 300
+js if (!confirmOverwriteDialog.visible) throw new Error("save as: no question before track.json is replaced")
+js confirmOverwriteDialog.reject()
+wait 300
+js if (String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.json")) !== "old") throw new Error("save as: track.json was replaced after No")
+js saveFileDialog.accepted()
+wait 300
+js confirmOverwriteDialog.accept()
+wait 300
+js JSON.parse(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.json"))
+js if (opened_track_filename !== "file://@CMAKE_CURRENT_BINARY_DIR@/overwrite/track.json") throw new Error("save as: opened file is " + opened_track_filename)
+# The test fails on a binding loop; the existing dialog is checked for it too.
+js confirmUnsavedDialog.action = function() {}
+js confirmUnsavedDialog.open()
+wait 300
+js confirmUnsavedDialog.close()

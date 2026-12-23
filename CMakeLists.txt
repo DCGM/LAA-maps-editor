@@ -125,6 +125,13 @@ set_tests_properties(ui_undo PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-undo;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-undo/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-undo/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/undo.steps"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 
+configure_file(tests/overwrite.steps.in overwrite.steps @ONLY)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/overwrite)
+add_test(NAME ui_overwrite COMMAND editor)
+set_tests_properties(ui_overwrite PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-overwrite;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-overwrite/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-overwrite/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/overwrite.steps;EDITOR_SCREENSHOT_DIR=${CMAKE_CURRENT_BINARY_DIR}/screenshots-overwrite"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;Binding loop")
+
 add_executable(tst_filereader
   tests/tst_filereader.cpp
   src/filereader.cpp

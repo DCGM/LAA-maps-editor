@@ -778,14 +778,17 @@ ApplicationWindow {
         property var action; // function called
 
         onAccepted: {
+            var fileName = selectedFile;
             if (saveFileDialog.selectedNameFilter.index === 0) {
-                // FIXME: the overwrite is checked per file, but not file + suffix
-                opened_track_filename = F.addExtension(selectedFile, "json");
-            } else {
-                opened_track_filename = selectedFile
+                fileName = F.addExtension(selectedFile, "json");
             }
+            confirmOverwrite(selectedFile, fileName, function() {
+                saveFileDialog.save(fileName);
+            });
+        }
 
-
+        function save(fileName) {
+            opened_track_filename = fileName;
             console.log("writting " + opened_track_filename)
             console.log("Save " + opened_track_filename);
             if (!file_reader.write(Qt.resolvedUrl(opened_track_filename), JSON.stringify(tracks))) {
@@ -841,6 +844,31 @@ ApplicationWindow {
     }
 
 
+
+    // Not a MessageDialog, for the same reason as confirmUnsavedDialog.
+    Dialog {
+        id: confirmOverwriteDialog
+        //% "Replace the file?"
+        title: qsTrId("confirm-overwrite-title")
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(500, Overlay.overlay.width - 40)
+        modal: true
+
+        property string fileName
+        property var action; // function called when the user agrees
+
+        Label {
+            //% "The file %1 already exists. Do you want to replace it?"
+            text: qsTrId("confirm-overwrite-text").arg(confirmOverwriteDialog.fileName)
+            width: confirmOverwriteDialog.availableWidth
+            wrapMode: Text.Wrap
+        }
+
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: {
+            action();
+        }
+    }
 
     MessageDialog {
         id: loadErrorDialog
@@ -904,27 +932,18 @@ ApplicationWindow {
         onAccepted: {
             console.log("Export: " + exportFileDialog.selectedNameFilter.index + " "
                         + exportFileDialog.selectedNameFilter.name + " " + selectedFile)
-            switch(exportFileDialog.selectedNameFilter.index) {
-            case 0:
-                exportKml(F.addExtension(selectedFile, "kml"));
-                break;
-            case 1:
-                exportGpx(F.addExtension(selectedFile, "gpx"));
-                break;
-            case 2:
-                exportGpxRoute(F.addExtension(selectedFile, "gpx"));
-                break;
-            case 3:
-                exportCup(F.addExtension(selectedFile, "cup"));
-                break;
-            case 4:
-                exportHtmlTable(F.addExtension(selectedFile, "html"));
-                break;
-            default:
+            var exportFunctions = [exportKml, exportGpx, exportGpxRoute, exportCup, exportHtmlTable];
+            var extensions = ["kml", "gpx", "gpx", "cup", "html"];
+            var index = exportFileDialog.selectedNameFilter.index;
+            if (index < 0 || index >= exportFunctions.length) {
                 console.error("unsupported file format (please add file extension)"
                               + exportFileDialog.selectedNameFilter.name)
-                break;
+                return;
             }
+            var fileName = F.addExtension(selectedFile, extensions[index]);
+            confirmOverwrite(selectedFile, fileName, function() {
+                exportFunctions[index](fileName);
+            });
         }
     }
 
@@ -1601,6 +1620,17 @@ ApplicationWindow {
         id: gpxConv
     }
 
+
+    // The file dialog asks before it replaces the file it returns, but not the file with the added extension.
+    function confirmOverwrite(dialogFile, fileName, write) {
+        if (String(fileName) !== String(dialogFile) && file_reader.file_exists(fileName)) {
+            confirmOverwriteDialog.fileName = file_reader.toLocal(fileName);
+            confirmOverwriteDialog.action = write;
+            confirmOverwriteDialog.open();
+            return;
+        }
+        write();
+    }
 
     function storeTrackSettings_with_dir_check(opened_track_filename) {
         var tucekDir = file_reader.dirname_local(opened_track_filename) + "/" + tucekSettingsDIR;

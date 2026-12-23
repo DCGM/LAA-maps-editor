@@ -175,6 +175,9 @@ Click **File > Export** and choose the format:
 | **GPX**, **GPX Route** | GPS devices and other programs |
 | **See You cup** | SeeYou |
 
+A name typed without the extension gets the extension of the chosen format, also in **Save as**. If a file with
+that name exists, the editor asks before it replaces the file.
+
 ## Hand the track to the viewer
 
 Copy the `.json` file and its `results` folder to the computer that runs the viewer. The viewer reads the
