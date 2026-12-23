@@ -6,8 +6,9 @@
 function parse(str) {
     var obj = new Object();
 
+    // the tasks part is optional
     var data = str.toString().split("-----Related Tasks-----");
-    if (data.length !== 2) {
+    if (data.length > 2) {
         console.error("parseCup.js parse() failed")
         obj.waypoints = [];
         obj.tasks = [];
@@ -15,7 +16,7 @@ function parse(str) {
     }
 
     obj.waypoints = parseWaypoints(data[0]);
-    obj.tasks = parseTasks(data[1])
+    obj.tasks = (data.length === 2) ? parseTasks(data[1]) : [];
 
 //    console.log(obj.waypoints)
 
