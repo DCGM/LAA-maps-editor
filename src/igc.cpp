@@ -85,12 +85,11 @@ QVariant IgcFile::data(const QModelIndex& index, int role) const
 /// load it.
 bool IgcFile::load(const QString& path)
 {
-    QUrl url(path);
-
-    QFile f(url.path());
+    QFile f(path);
 
     if (!f.open(QIODevice::ReadOnly)) {
         qDebug() << "Couldn't open " << path << ".";
+        clear();
         return false;
     }
 
