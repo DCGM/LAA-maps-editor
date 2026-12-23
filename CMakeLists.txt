@@ -95,6 +95,14 @@ set_tests_properties(ui_screenshots PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/screenshots.steps;EDITOR_SCREENSHOT_DIR=${CMAKE_CURRENT_BINARY_DIR}/screenshots"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 
+# File menu: New, Load, Recently opened, Save (with results/tucek-settings.csv), Save as, unsaved changes.
+configure_file(tests/file-menu.steps.in file-menu.steps @ONLY)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/file-menu/results)
+add_test(NAME ui_file_menu COMMAND editor)
+set_tests_properties(ui_file_menu PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-file-menu;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-file-menu/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-file-menu/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/file-menu.steps"
+    FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:;Binding loop")
+
 configure_file(tests/recent-invalid.steps.in recent-invalid.steps @ONLY)
 add_test(NAME ui_recent_invalid COMMAND editor)
 set_tests_properties(ui_recent_invalid PROPERTIES
