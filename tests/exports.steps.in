@@ -1,0 +1,80 @@
+# Steps for the ui_exports test, see src/screenshotsteps.h.
+# File > Export in each format. KML, GPX and CUP are imported back into a new document and must give the same points.
+# The drawn track of the shown category goes into KML and GPX too: the Tracks tab is shown.
+js map.url = ""
+js map.airspaceUrl = ""
+js loadRecentFile("file://@CMAKE_CURRENT_SOURCE_DIR@/tests/data/track-2026.json")
+js cupTextDataTabs.currentIndex = 2
+waitfor map.polygonCache !== undefined && map.polygonCache.length === 43
+js ["kml", "gpx", "route.gpx", "cup", "html"].forEach(function(e) { file_reader.remove_if_exists("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track." + e) })
+js map.objectName = JSON.stringify(tracks)
+
+expect menuBar.menuAt(0).actionAt(7).text === qsTrId("main-file-menu-export")
+js menuBar.menuAt(0).actionAt(7).trigger()
+waitfor exportFileDialog.visible
+js exportFileDialog.close()
+
+# KML: a Placemark with a Point for each point, a LinearRing for each polygon, a LineString for each part of the track.
+js exportFileDialog.selectedNameFilter.index = 0
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.kml"
+js exportFileDialog.accepted()
+waitfor file_reader.file_exists("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.kml")
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.kml")).split("<Point>").length - 1 === 21
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.kml")).split("<LinearRing>").length - 1 === 1
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.kml")).split("<LineString>").length - 1 === 43
+
+# GPX: a wpt for each point, a trk for each polygon and each part of the track.
+js exportFileDialog.selectedNameFilter.index = 1
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.gpx"
+js exportFileDialog.accepted()
+waitfor file_reader.file_exists("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.gpx")
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.gpx")).split("<wpt ").length - 1 === 21
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.gpx")).split("<trk>").length - 1 === 44
+
+# GPX route: the gates of the first category, in their order.
+js exportFileDialog.selectedNameFilter.index = 2
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.route.gpx"
+js exportFileDialog.accepted()
+waitfor file_reader.file_exists("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.route.gpx")
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.route.gpx")).match(/<rtept [^>]*><name>[^<]*</g).map((r) => r.replace(/.*<name>/, "").replace("<", "")).join("|") === tracks.tracks[0].conn.map((c) => F.getPtByPid(c.pid, tracks.points).name).join("|")
+
+# CUP: a line for each point, then for each category a task line and an ObsZone line for each gate.
+js exportFileDialog.selectedNameFilter.index = 3
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup"
+js exportFileDialog.accepted()
+waitfor file_reader.file_exists("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup")
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup")).split("\r\n").length - 1 === 1 + 21 + 1 + 24 * (1 + 19)
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup")).split("\r\n")[1] === '"VBT Křižovatka na Rudice",PT1,,4920.665N,01644.137E,-100000000.0m,1,,,,"VBT Křižovatka na Rudice"'
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup")).split("\r\n")[23].startsWith('"A-RAL1","VBT Křižovatka na Rudice","VBT Křižovatka na Rudice","VBT - TB1",')
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup")).split("\r\n")[24] === "ObsZone=1,Style=2,R1=225m,A1=180,Line=1"
+
+# HTML: a table for each category; hidden gates are left out (A-RAL1: 7 rows).
+js exportFileDialog.selectedNameFilter.index = 4
+js exportFileDialog.selectedFile = "file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.html"
+js exportFileDialog.accepted()
+waitfor file_reader.file_exists("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.html")
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.html")).split("<h2>").length - 1 === 24
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.html")).split("</table>")[0].split("<tr>").length - 1 === 1 + 7
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.html")).indexOf("<tr><td>VBT Křižovatka na Rudice</td><td>316°</td><td>0</td><td>0</td><td>00:04:00</td><td></td></tr>") > 0
+expect String(file_reader.read("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.html")).indexOf("<tr><td>OB2 Vysílač Březová nad Svitavou</td><td>84°</td><td>19900</td><td>39500</td><td></td><td></td></tr>") > 0
+
+# An export does not change the document.
+expect JSON.stringify(tracks) === map.objectName && !document_changed
+
+# Back into a new document: the points and the polygon of the original.
+js loadDefaults()
+js importKml("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.kml")
+expect JSON.stringify(tracks.points.map((p) => [p.name, p.lat, p.lon])) === JSON.stringify(JSON.parse(map.objectName).points.map((p) => [p.name, p.lat, p.lon]))
+expect JSON.stringify(tracks.poly[0].points) === JSON.stringify(JSON.parse(map.objectName).poly[0].points)
+
+js loadDefaults()
+js importGpx("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.gpx")
+expect JSON.stringify(tracks.points.map((p) => [p.name, p.lat, p.lon])) === JSON.stringify(JSON.parse(map.objectName).points.map((p) => [p.name, p.lat, p.lon]))
+expect JSON.stringify(tracks.poly[0].points) === JSON.stringify(JSON.parse(map.objectName).poly[0].points)
+
+# CUP keeps minutes with 3 decimals: 0.001' is 1/60000 of a degree.
+js loadDefaults()
+js importCup("file://@CMAKE_CURRENT_BINARY_DIR@/exports/track.cup")
+expect tracks.points.length === 21
+expect JSON.stringify(tracks.points.map((p) => p.name)) === JSON.stringify(JSON.parse(map.objectName).points.map((p) => p.name))
+expect JSON.parse(map.objectName).points.every((p, i) => Math.abs(p.lat - tracks.points[i].lat) <= 1 / 120000 && Math.abs(p.lon - tracks.points[i].lon) <= 1 / 120000)
