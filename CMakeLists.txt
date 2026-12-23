@@ -107,6 +107,13 @@ set_tests_properties(ui_text_dialog PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-text-dialog;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-text-dialog/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-text-dialog/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_BINARY_DIR}/text-dialog.steps"
     FAIL_REGULAR_EXPRESSION "is not installed;is not a type;unavailable;ReferenceError;TypeError;SyntaxError;Screenshot steps:")
 
+# A failed step stops the run with the step number (the line in the file) and exit code 1.
+add_test(NAME ui_steps_fail COMMAND editor)
+set_tests_properties(ui_steps_fail PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QSG_RENDER_LOOP=basic;LC_ALL=C.UTF-8;HOME=${CMAKE_CURRENT_BINARY_DIR}/home-steps-fail;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-steps-fail/.local/share;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home-steps-fail/.config;EDITOR_SCREENSHOT_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/tests/steps-fail.steps"
+    PASS_REGULAR_EXPRESSION "step 4 FAILED: expected true: 1 === 2 is false"
+    FAIL_REGULAR_EXPRESSION "this step does not run")
+
 configure_file(tests/map-mouse.steps.in map-mouse.steps @ONLY)
 add_test(NAME ui_map_mouse COMMAND editor)
 set_tests_properties(ui_map_mouse PROPERTIES

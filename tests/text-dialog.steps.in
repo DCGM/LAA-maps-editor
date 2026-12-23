@@ -1,13 +1,14 @@
-# Steps for the ui_text_dialog test, see src/screenshotsteps.h. A failed js step fails the test.
-# Enter in the text field of a TextDialog accepts the dialog.
+# Steps for the ui_text_dialog test, see src/screenshotsteps.h.
+# Typing in the text field of a TextDialog and pressing Enter accepts the dialog.
 # The URL is a local one: no test may depend on the network, and valgrind reports errors in the proxy library.
 js map.url = ""
 js map.airspaceUrl = ""
 js mapurl_dialog.open()
-wait 300
-js mapurl_dialog.text = "file://@CMAKE_CURRENT_BINARY_DIR@/no-tiles/%(zoom)d/%(x)d/%(y)d.png"
-js mapurl_dialog.contentItem.children[1].forceActiveFocus()
+waitfor mapurl_dialog.opened
+js mapurl_dialog.text = ""
+expect __steps.item("textField").text === ""
+click textField
+type file://@CMAKE_CURRENT_BINARY_DIR@/no-tiles/%(zoom)d/%(x)d/%(y)d.png
 key Return
-wait 300
-js if (mapurl_dialog.visible) throw new Error("the dialog is still open")
-js if (map.url !== "file://@CMAKE_CURRENT_BINARY_DIR@/no-tiles/%(zoom)d/%(x)d/%(y)d.png") throw new Error("the URL was not accepted: " + map.url)
+waitfor !mapurl_dialog.visible
+expect map.url === "file://@CMAKE_CURRENT_BINARY_DIR@/no-tiles/%(zoom)d/%(x)d/%(y)d.png"
