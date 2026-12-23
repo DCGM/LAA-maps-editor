@@ -86,7 +86,7 @@ Use polygons for prohibited areas, the task area boundary, or a leg drawn as a c
 
 - To import a polygon, click **File > Import** and choose a KML or GPX file. A KML `Polygon` becomes a
   closed polygon, a `LineString` an open one.
-- To import a flown track as a line, import an IGC file.
+- To import a flown track as a line, import an IGC file. If the file cannot be read or has no valid GPS fixes, an error is shown and nothing is imported.
 - To make a polygon from points, select the points on the **Points** tab and click **Transform to polygon**.
 
 On the **Polygons** tab you can rename a polygon, change its **Color**, and set **Closed**. **Transform to

@@ -877,6 +877,13 @@ ApplicationWindow {
     }
 
     MessageDialog {
+        id: importErrorDialog
+        //% "Error"
+        title: qsTrId("error-dialog")
+        buttons: MessageDialog.Ok
+    }
+
+    MessageDialog {
         id: saveErrorDialog
         property string fileName
         //% "Error"
@@ -1568,7 +1575,12 @@ ApplicationWindow {
 
 
     function importIgc(filename) {
-        igcFile.load(file_reader.toLocal(filename));
+        if (!igcFile.load(file_reader.toLocal(filename))) {
+            //% "Cannot open the file %1. Nothing was imported."
+            importErrorDialog.text = qsTrId("import-igc-open-error-text").arg(file_reader.toLocal(filename));
+            importErrorDialog.open();
+            return;
+        }
 
         var newArr = tracks.poly.slice();
         var maxCid = 0;
@@ -1584,6 +1596,12 @@ ApplicationWindow {
             if (item.valid === "true") {
                 newPoints.push({"lat": parseFloat(item.lat), "lon": parseFloat(item.lon)})
             }
+        }
+        if (newPoints.length === 0) {
+            //% "The file %1 has no valid GPS fixes. Nothing was imported."
+            importErrorDialog.text = qsTrId("import-igc-no-fixes-text").arg(file_reader.toLocal(filename));
+            importErrorDialog.open();
+            return;
         }
 
         var newPoly = {
