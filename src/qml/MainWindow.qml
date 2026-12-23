@@ -1568,7 +1568,7 @@ ApplicationWindow {
 
 
     function importIgc(filename) {
-        igcFile.load(filename);
+        igcFile.load(file_reader.toLocal(filename));
 
         var newArr = tracks.poly.slice();
         var maxCid = 0;
