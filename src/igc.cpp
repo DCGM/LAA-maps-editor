@@ -345,6 +345,7 @@ bool IgcFile::processRecordB()
 
 bool IgcFile::processRecordH()
 {
+    // A header that cannot be read is skipped with a warning: the fixes of the file are still good.
     // char dataSource = buffer[1];
     QByteArray subtype = buffer.mid(2, 3);
     QByteArray data = buffer.mid(5);
@@ -360,7 +361,7 @@ bool IgcFile::processRecordH()
         bool ok;
         altimeterSetting_ = parseDecimal(value, &ok);
         if (!ok) {
-            return false;
+            qWarning() << "Skipping invalid H record" << buffer;
         }
     } else if (subtype == "CCL") {
         competitionClass_ = QStringDecoder(activeCodec).decode(value);
@@ -368,14 +369,17 @@ bool IgcFile::processRecordH()
         competitionId_ = QStringDecoder(activeCodec).decode(value);
     } else if (subtype == "DTE") {
         bool ok;
-        date_ = parseDate(data, &ok);
+        if (colonPos != -1) {
+            date_ = parseDate(value.split(',')[0], &ok); // HFDTEDATE:ddmmyy,nn
+        } else {
+            date_ = parseDate(data, &ok); // HFDTEddmmyy
+        }
         if (!ok) {
-            return false;
+            qWarning() << "Skipping invalid H record" << buffer;
         }
     } else if (subtype == "DTM") {
-        if (data.left(3) != "100") {
-            qDebug() << "We only support WGS84!";
-            return false;
+        if (data.left(3) != "100" && !value.startsWith("WGS")) {
+            qWarning() << "We only support WGS84!" << buffer;
         }
     } else if (subtype == "FTY") {
         QList<QByteArray> list = value.split(',');
