@@ -1,0 +1,5 @@
+# Steps for the ui_steps_fail test: the run stops at the first failed step and says which one.
+expect 1 === 1
+
+expect 1 === 2
+js console.log("this step does not run")
