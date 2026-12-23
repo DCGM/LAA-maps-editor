@@ -1584,7 +1584,7 @@ ApplicationWindow {
         for (var i = 0; i < count; i++) {
             var item = igcFile.get(i)
             if (item.valid === "true") {
-                newPoints.push({"lat": item.lat, "lon": item.lon})
+                newPoints.push({"lat": parseFloat(item.lat), "lon": parseFloat(item.lon)})
             }
         }
 
@@ -1592,7 +1592,8 @@ ApplicationWindow {
             "cid": maxCid+1,
             "name": F.basename(filename),
             "color": "0000FF",
-            "points" : newPoints
+            "points" : newPoints,
+            "closed": false,
         }
 
         newArr.push(newPoly)
